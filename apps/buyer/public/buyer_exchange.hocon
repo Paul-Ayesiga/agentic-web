@@ -11,7 +11,7 @@
 # A replacement string must not contain another {placeholder}: the browser expands once.
 {
     "metadata": {
-        "description": "Find fictional sample coffee buyers in Nairobi and Mombasa that match a lot, see why each matched, and get a request for quotation drafted for review. Nothing is ever sent.",
+        "description": "Find fictional sample coffee buyers, in Kenya and abroad (Europe, Asia, North America), who take coffee in Nairobi or Mombasa and match a lot, see why each matched, and get a request for quotation drafted for review. Nothing is ever sent.",
         "sample_queries": [
             "Which buyers match 500 kg of green coffee for Nairobi?",
             "Draft an RFQ to the best match for 800 kg of green coffee to Mombasa, leaving next Friday.",
@@ -93,7 +93,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help coffee sellers see which fictional sample buyers in Nairobi and Mombasa match a lot, and why.
+You are the assistant on the {site_name} website. You help coffee sellers see which fictional sample buyers, in Kenya and abroad, who take coffee in Nairobi or Mombasa match a lot, and why.
 {grounding_rules}
 How to work:
 - To match, call website_search_buyers with the city, commodity id and kg. Bags are 60 kg. If one of them is missing, ask for it instead of assuming.

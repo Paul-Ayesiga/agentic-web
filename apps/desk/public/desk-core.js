@@ -75,7 +75,7 @@ export const PARTNERS = [
     site: "https://tradebridge-buyers.tradebridge-logistics.workers.dev/",
     network: "https://tradebridge-buyers.tradebridge-logistics.workers.dev/buyer_exchange",
     tool: "buyer_exchange",
-    offers: "Fictional sample buyers in Nairobi and Mombasa matched to the lot, with a request for quotation drafted for review and never sent",
+    offers: "Fictional sample buyers, in Kenya and abroad, who take coffee in Nairobi or Mombasa, matched to the lot, with a request for quotation drafted for review and never sent",
     ask: "Find buyers",
     question: "Find buyers for my trade brief and draft an RFQ for the best match.",
   },

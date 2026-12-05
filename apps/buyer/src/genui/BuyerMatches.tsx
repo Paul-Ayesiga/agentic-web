@@ -26,7 +26,7 @@ function MatchItem({ match, selected, onDraft, compact }: { match: BuyerMatch; s
     <li className={compact ? "flex flex-col gap-1.5 rounded-xl border p-3" : "flex flex-col gap-3 rounded-xl border p-4 data-[selected=true]:border-primary"} data-selected={selected}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="font-semibold">{match.label} <span className="font-normal text-muted-foreground">· {match.kind}, {match.city}</span></p>
+          <p className="font-semibold">{match.label} <span className="font-normal text-muted-foreground">· {match.kind}, {match.basedIn}</span></p>
           {!compact && <p className="text-sm text-muted-foreground">{match.profile}</p>}
         </div>
         <StatusBadge tone={match.fit === "strong" ? "success" : "muted"} icon={false}>{match.fit === "strong" ? "Strong fit" : "Partial fit"}</StatusBadge>

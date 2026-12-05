@@ -18,7 +18,7 @@ type Source = { agency: string; title: string; url: string; checkedAt: string }
 type Flag = { kind: "unknown" | "risk" | "missing" | "assumption"; text: string; from: string; sources: Source[] }
 type Section<T> = { partner: string; site: string; state: "not_asked" } | { partner: string; site: string; state: "other_brief"; receivedAt: string } | ({ partner: string; site: string; state: "ready"; notice: string; version: string; computedAt: string; receivedAt: string } & T)
 type Logistics = { currency: string; options: { name: string; mode: string; via: string | null; totalMinor: number; transitDays: { min: number; max: number }; arrival: { earliest: string; latest: string } }[] }
-type Buyers = { matches: { buyerId: string; label: string; kind: string; city: string; fit: string; reasons: string[] }[] }
+type Buyers = { matches: { buyerId: string; label: string; kind: string; city: string; basedIn: string | null; fit: string; reasons: string[] }[] }
 type Readiness = { items: { id: string; stage: string; title: string; status: string; who: string; nextStep: string | null; sources: Source[] }[]; disclaimer: string[] }
 type Rfq = { state: "not_drafted" } | { state: "draft" | "reviewed"; buyerId: string; buyerLabel: string; subject: string; body: string; edited: boolean; reviewedAt: string | null; placeholdersLeft: string[]; notes: string[] }
 type Brief = Extract<ReturnType<typeof core.validateBrief>, { ok: true }>["brief"]
@@ -198,7 +198,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
             {buyers.matches.map((m) => (
               <li key={m.buyerId} className="flex flex-col gap-1 rounded-lg border p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium">{m.label} <span className="font-normal text-muted-foreground">· {m.kind}, {m.city}</span></span>
+                  <span className="font-medium">{m.label} <span className="font-normal text-muted-foreground">· {m.kind}, {m.basedIn ?? m.city}</span></span>
                   <StatusBadge tone={m.fit === "strong" ? "success" : "info"}>{m.fit === "strong" ? "Strong fit" : "Partial fit"} · demo</StatusBadge>
                 </div>
                 <ul className="list-disc pl-5 text-muted-foreground">{m.reasons.map((r) => <li key={r}>{r}</li>)}</ul>

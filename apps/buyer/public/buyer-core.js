@@ -6,7 +6,7 @@
 // or asked for any coffee, and none can be contacted. A request for quotation is only drafted.
 
 export const DEMO_NOTICE = "DEMO DATA — NOT REAL BUYERS";
-export const CATALOGUE_VERSION = "demo-buyers-2026-12";
+export const CATALOGUE_VERSION = "demo-buyers-2026-12-v2";
 export const MAX_KG = 20000;
 export const MAX_DAYS_AHEAD = 90;
 // Dates follow East Africa Time, where the demo markets are.
@@ -39,16 +39,23 @@ const PROVENANCE = {
   contactability: "not_contactable",
 };
 
-// Labels are letters, not company names, so no record can be mistaken for a real business.
+// Names are invented for the demo (checked against a web search on 2026-12-05: no business found by these names).
+// Buyers abroad take the coffee in Nairobi or Mombasa and ship it on themselves; basedIn says where they are.
 const BUYERS = [
-  { buyerId: "demo-buyer-a", label: "Demo Buyer A", kind: "Specialty roastery", market: "nairobi", commodities: ["green_coffee"], lotKg: { min: 300, max: 2000 }, profile: "A sample roastery that roasts small single-origin lots." },
-  { buyerId: "demo-buyer-b", label: "Demo Buyer B", kind: "Café group", market: "nairobi", commodities: ["roasted_coffee"], lotKg: { min: 100, max: 800 }, profile: "A sample café group that buys roasted beans for its own cafés." },
-  { buyerId: "demo-buyer-c", label: "Demo Buyer C", kind: "Green coffee trader", market: "nairobi", commodities: ["green_coffee"], lotKg: { min: 2000, max: 15000 }, profile: "A sample trading house that buys large green lots to resell." },
-  { buyerId: "demo-buyer-d", label: "Demo Buyer D", kind: "Hotel group", market: "nairobi", commodities: ["roasted_coffee"], lotKg: { min: 50, max: 400 }, profile: "A sample hotel group that buys roasted beans for its restaurants." },
-  { buyerId: "demo-buyer-e", label: "Demo Buyer E", kind: "Blending and export house", market: "mombasa", commodities: ["green_coffee"], lotKg: { min: 5000, max: 20000 }, profile: "A sample blender that buys container-sized green lots near the port." },
-  { buyerId: "demo-buyer-f", label: "Demo Buyer F", kind: "Roastery", market: "mombasa", commodities: ["green_coffee"], lotKg: { min: 500, max: 3000 }, profile: "A sample coastal roastery that buys mid-sized green lots." },
-  { buyerId: "demo-buyer-g", label: "Demo Buyer G", kind: "Retail packer", market: "mombasa", commodities: ["roasted_coffee"], lotKg: { min: 500, max: 5000 }, profile: "A sample packer that sells roasted coffee under shop brands." },
-  { buyerId: "demo-buyer-h", label: "Demo Buyer H", kind: "Catering supplier", market: "mombasa", commodities: ["roasted_coffee", "green_coffee"], lotKg: { min: 100, max: 1000 }, profile: "A sample supplier to hotels and ships, buying green and roasted coffee." },
+  { buyerId: "demo-buyer-a", label: "Mvuli Roasting House", kind: "Specialty roastery", market: "nairobi", commodities: ["green_coffee"], lotKg: { min: 300, max: 2000 }, profile: "A sample roastery that roasts small single-origin lots." },
+  { buyerId: "demo-buyer-b", label: "Asubuhi Café Group", kind: "Café group", market: "nairobi", commodities: ["roasted_coffee"], lotKg: { min: 100, max: 800 }, profile: "A sample café group that buys roasted beans for its own cafés." },
+  { buyerId: "demo-buyer-c", label: "Rift Line Coffee Traders", kind: "Green coffee trader", market: "nairobi", commodities: ["green_coffee"], lotKg: { min: 2000, max: 15000 }, profile: "A sample trading house that buys large green lots to resell." },
+  { buyerId: "demo-buyer-d", label: "Kilele Hotels Group", kind: "Hotel group", market: "nairobi", commodities: ["roasted_coffee"], lotKg: { min: 50, max: 400 }, profile: "A sample hotel group that buys roasted beans for its restaurants." },
+  { buyerId: "demo-buyer-e", label: "Pwani Blend and Export House", kind: "Blending and export house", market: "mombasa", commodities: ["green_coffee"], lotKg: { min: 5000, max: 20000 }, profile: "A sample blender that buys container-sized green lots near the port." },
+  { buyerId: "demo-buyer-f", label: "Mnazi Roastery", kind: "Roastery", market: "mombasa", commodities: ["green_coffee"], lotKg: { min: 500, max: 3000 }, profile: "A sample coastal roastery that buys mid-sized green lots." },
+  { buyerId: "demo-buyer-g", label: "Upepo Coffee Packers", kind: "Retail packer", market: "mombasa", commodities: ["roasted_coffee"], lotKg: { min: 500, max: 5000 }, profile: "A sample packer that sells roasted coffee under shop brands." },
+  { buyerId: "demo-buyer-h", label: "Mlango Ship and Hotel Supplies", kind: "Catering supplier", market: "mombasa", commodities: ["roasted_coffee", "green_coffee"], lotKg: { min: 100, max: 1000 }, profile: "A sample supplier to hotels and ships, buying green and roasted coffee." },
+  { buyerId: "demo-buyer-i", label: "Nordkai Kaffee Import", kind: "Green coffee importer", market: "mombasa", basedIn: { city: "Hamburg", country: "Germany" }, commodities: ["green_coffee"], lotKg: { min: 5000, max: 19200 }, profile: "A sample importer that takes container lots at Mombasa port and ships them to Hamburg for German roasters." },
+  { buyerId: "demo-buyer-j", label: "Torrefazione Bora Chiara", kind: "Espresso roastery", market: "mombasa", basedIn: { city: "Trieste", country: "Italy" }, commodities: ["green_coffee"], lotKg: { min: 2000, max: 10000 }, profile: "A sample espresso roaster that ships green lots from Mombasa to Trieste for its blends." },
+  { buyerId: "demo-buyer-k", label: "Kiritsu Coffee Trading", kind: "Trading house", market: "nairobi", basedIn: { city: "Yokohama", country: "Japan" }, commodities: ["green_coffee"], lotKg: { min: 1000, max: 6000 }, profile: "A sample trading house that buys through a Nairobi office and ships to roasters in Japan." },
+  { buyerId: "demo-buyer-l", label: "Dhow Harbour Roasters", kind: "Roastery and café supplier", market: "mombasa", basedIn: { city: "Dubai", country: "United Arab Emirates" }, commodities: ["green_coffee", "roasted_coffee"], lotKg: { min: 300, max: 3000 }, profile: "A sample Dubai roaster that ships green and roasted coffee from Mombasa for its cafés." },
+  { buyerId: "demo-buyer-m", label: "Redwood Pier Green Coffee", kind: "Specialty green importer", market: "mombasa", basedIn: { city: "Oakland", country: "United States" }, commodities: ["green_coffee"], lotKg: { min: 600, max: 5000 }, profile: "A sample importer that ships specialty green lots from Mombasa to roasters across the United States." },
+  { buyerId: "demo-buyer-n", label: "Sainte-Lune Roasting Co.", kind: "Small roastery", market: "nairobi", basedIn: { city: "Montréal", country: "Canada" }, commodities: ["green_coffee"], lotKg: { min: 300, max: 1500 }, profile: "A sample small roaster that buys single-origin lots through a Nairobi agent and ships them to Montréal." },
 ];
 
 const METHOD = "Rule-based match on the sample catalogue, with no AI ranking: a buyer must receive in the destination city and buy this kind of coffee. A lot inside the buyer's usual range is a strong fit; outside it, a partial fit.";
@@ -57,10 +64,11 @@ const CAVEATS = [
   "Every buyer here is fictional sample data, not a real business.",
   "A match is not interest: no buyer has seen or asked for this coffee.",
   "These buyers cannot be contacted, and this site sends nothing.",
+  "A buyer abroad takes the coffee in Kenya and ships it on. The papers for that (transit through Kenya, and the buyer's own country's rules) are not covered by TradeBridge TradeReady's list.",
 ];
 
 const CAPABILITIES = [
-  "List fictional sample buyers in Nairobi and Mombasa that match a coffee lot, with why each matched",
+  "List fictional sample buyers, in Kenya and abroad, who take coffee in Nairobi or Mombasa and match a coffee lot, with why each matched",
   "Draft a request for quotation (RFQ) to one of them, for you to review; it is never sent",
 ];
 
@@ -129,6 +137,7 @@ function buyerView(buyer) {
     kind: buyer.kind,
     city: market.city,
     country: market.country,
+    basedIn: place(buyer.basedIn ?? market),
     profile: buyer.profile,
     buys: buyer.commodities.map((id) => COMMODITIES.find((c) => c.id === id).short),
     usualLotKg: { ...buyer.lotKg },
@@ -144,7 +153,7 @@ function fitOf(buyer, { market, commodity, quantityKg }) {
   }
   const { min, max } = buyer.lotKg;
   const range = `Usual lots ${kgText(min)}–${kgText(max)} kg`;
-  const reasons = [`Buys ${commodity.short}`, `Receives in ${market.city}`];
+  const reasons = [`Buys ${commodity.short}`, buyer.basedIn ? `Takes it in ${market.city}, then ships it on to ${buyer.basedIn.country.startsWith("United ") ? "the " : ""}${buyer.basedIn.country}` : `Receives in ${market.city}`];
   let fit = "strong";
   let distance = 0;
   if (quantityKg < min) {
@@ -260,7 +269,7 @@ export function draftRfq(input, now = new Date()) {
   ];
   const subject = `Request for quotation: ${kgText(quantityKg)} kg ${commodity.short} for delivery to ${market.city}`;
   const body = [
-    `To: ${buyer.label} (${buyer.kind.toLowerCase()}, ${market.city})`,
+    `To: ${buyer.label} (${buyer.kind.toLowerCase()}, ${place(buyer.basedIn ?? market)})`,
     "From: [Your business name]",
     "",
     `We can supply the following lot and would like your quotation for it:`,

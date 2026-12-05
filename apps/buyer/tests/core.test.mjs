@@ -14,13 +14,24 @@ test("the plan's demo lot matches a strong fit first, then a partial one, with r
   assert.equal(found.ok, true);
   assert.equal(found.demo, true);
   assert.equal(found.notice, "DEMO DATA — NOT REAL BUYERS");
-  assert.deepEqual(found.matches.map((m) => [m.buyerId, m.fit]), [["demo-buyer-a", "strong"], ["demo-buyer-c", "partial"]]);
+  assert.deepEqual(found.matches.map((m) => [m.buyerId, m.fit]), [["demo-buyer-a", "strong"], ["demo-buyer-n", "strong"], ["demo-buyer-k", "partial"], ["demo-buyer-c", "partial"]]);
   assert.deepEqual(found.matches[0].reasons, ["Buys green coffee", "Receives in Nairobi", "Usual lots 300–2,000 kg: 500 kg fits"]);
-  assert.match(found.matches[1].reasons.at(-1), /500 kg is smaller/);
+  assert.match(found.matches[2].reasons.at(-1), /500 kg is smaller/);
   // Nairobi buyers of roasted coffee only are listed as not matching, with why; Mombasa buyers are not listed.
   assert.deepEqual(found.notMatched.map((n) => n.buyerId), ["demo-buyer-b", "demo-buyer-d"]);
   assert.match(found.method, /no AI ranking/);
   assert.equal(found.request.destination, "Nairobi, Kenya");
+});
+
+test("buyers abroad take the coffee in Kenya and say where they ship it on to", () => {
+  const found = searchBuyers(lot({ destination: "Mombasa", quantityKg: 6000 }), NOW);
+  const hamburg = found.matches.find((m) => m.buyerId === "demo-buyer-i");
+  assert.equal(hamburg.basedIn, "Hamburg, Germany");
+  assert.equal(hamburg.city, "Mombasa");
+  assert.equal(hamburg.reasons[1], "Takes it in Mombasa, then ships it on to Germany");
+  assert.ok(found.caveats.some((c) => /transit through Kenya/.test(c)));
+  const countries = new Set(["Nairobi", "Mombasa"].flatMap((d) => ["green_coffee", "roasted_coffee"].flatMap((c) => searchBuyers(lot({ destination: d, commodity: c, quantityKg: 1000 }), NOW).matches.map((m) => m.basedIn.split(", ")[1]))));
+  for (const country of ["Kenya", "Germany", "Italy", "Japan", "United Arab Emirates", "United States", "Canada"]) assert.ok(countries.has(country), country);
 });
 
 test("every buyer record is a fictional, non-contactable fixture with no contact fields", () => {
@@ -29,7 +40,8 @@ test("every buyer record is a fictional, non-contactable fixture with no contact
       for (const m of searchBuyers(lot({ destination: market, commodity }), NOW).matches) {
         assert.equal(m.recordType, "demo_fixture");
         assert.equal(m.contactability, "not_contactable");
-        assert.match(m.label, /^Demo Buyer [A-Z]$/);
+        assert.ok(m.label.length > 0 && !/demo buyer/i.test(m.label));
+        assert.match(m.basedIn, /^[^,]+, [^,]+$/);
         assert.match(m.profile, /sample/);
         for (const key of Object.keys(m)) assert.ok(!/email|phone|address|website|contact(?!ability)/i.test(key), `${m.buyerId} has ${key}.`);
       }
@@ -66,7 +78,7 @@ test("a draft is never sent, keeps the sender as placeholders, and states its fa
   assert.equal(d.ok, true);
   assert.equal(d.status, "draft_not_sent");
   assert.equal(d.subject, "Request for quotation: 500 kg green coffee for delivery to Nairobi");
-  assert.match(d.body, /^To: Demo Buyer A \(specialty roastery, Nairobi\)\nFrom: \[Your business name\]/);
+  assert.match(d.body, /^To: Mvuli Roasting House \(specialty roastery, Nairobi, Kenya\)\nFrom: \[Your business name\]/);
   assert.match(d.body, /- Quantity: 500 kg \(about 8.3 bags\)/);
   assert.match(d.body, /- Ready to leave: Saturday,? 12 December 2026/);
   assert.match(d.body, /- Handling: moisture protection liners/);

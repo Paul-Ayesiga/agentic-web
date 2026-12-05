@@ -28,7 +28,7 @@ export function RfqDraft({ data, compact = false }: { data: Draft; compact?: boo
     <Card>
       <CardHeader>
         <CardTitle className="font-heading text-xl font-bold">{compact ? `Draft message to ${data.buyer.label}` : `Request for quotation to ${data.buyer.label}`}</CardTitle>
-        <CardDescription className="text-sm">{data.buyer.kind}, {data.buyer.city}. {data.buyer.label} is fictional.</CardDescription>
+        <CardDescription className="text-sm">{data.buyer.kind}, {data.buyer.basedIn}. {data.buyer.label} is fictional.</CardDescription>
         <CardAction>
           <StatusBadge tone="warning" icon={MailXIcon}>Draft, not sent</StatusBadge>
         </CardAction>

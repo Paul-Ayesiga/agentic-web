@@ -86,7 +86,7 @@ export function App() {
         <div className="flex flex-col gap-3">
           <h1 className="font-heading text-3xl font-bold sm:text-4xl">Who might buy your coffee?</h1>
           <p className="text-base text-muted-foreground">
-            See which sample buyers in Nairobi and Mombasa match your coffee, and why. Pick one and get a message drafted for you to check. Nothing is ever sent.
+            See which sample buyers, in Kenya and abroad, match your coffee, and why. Pick one and get a message drafted for you to check. Nothing is ever sent.
           </p>
         </div>
 

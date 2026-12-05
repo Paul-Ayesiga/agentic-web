@@ -17,6 +17,7 @@ const buyer = z.object({
   kind: z.string(),
   city: z.string(),
   country: z.string(),
+  basedIn: z.string(),
   profile: z.string(),
   buys: z.array(z.string()),
   usualLotKg: z.object({ min: z.number(), max: z.number() }),

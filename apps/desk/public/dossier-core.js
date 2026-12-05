@@ -54,7 +54,7 @@ function buyersView(r) {
   for (const m of s.matches) {
     if (!isText(m?.buyerId, 40) || !isText(m.label, 60) || !isText(m.kind, 80) || !["strong", "partial"].includes(m.fit) || !isList(m.reasons, 10) || !m.reasons.every((x) => isText(x, 200))) return null;
     if (m.recordType !== "demo_fixture" || m.contactability !== "not_contactable") return null;
-    matches.push({ buyerId: m.buyerId, label: m.label, kind: m.kind, city: city(m.city) || m.city, fit: m.fit, reasons: [...m.reasons] });
+    matches.push({ buyerId: m.buyerId, label: m.label, kind: m.kind, city: city(m.city) || m.city, basedIn: isText(m.basedIn, 80) ? m.basedIn : null, fit: m.fit, reasons: [...m.reasons] });
   }
   let draft = null;
   const d = r.draft;

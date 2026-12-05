@@ -1,6 +1,6 @@
 # TradeBridge Buyer Exchange
 
-A partner site of TradeBridge. It matches a coffee lot to **fictional sample buyers** in Nairobi and Mombasa and drafts a request for quotation (RFQ) for one of them, for the seller to review. Every buyer is demonstration data marked **DEMO DATA — NOT REAL BUYERS**: none is a real business, none has contact details, and a match is not a sign that a buyer wants the coffee. The site never sends an RFQ or any other message.
+A partner site of TradeBridge. It matches a coffee lot to **fictional sample buyers**, in Kenya and abroad, who take coffee in Nairobi or Mombasa, and drafts a request for quotation (RFQ) for one of them, for the seller to review. Every buyer is demonstration data marked **DEMO DATA — NOT REAL BUYERS**: none is a real business, none has contact details, and a match is not a sign that a buyer wants the coffee. The site never sends an RFQ or any other message.
 
 ## Run it
 
@@ -26,7 +26,7 @@ The page works without AI: fill in the five questions (where, what, how much, wh
 
 `public/buyer-core.js` holds the catalogue and the rules. The page, the actions and the tests share it.
 
-- Eight buyers, **Demo Buyer A** to **H**, each with a market, the kinds of coffee it buys and a usual lot size. Each record carries its provenance: `recordType: "demo_fixture"`, `contactability: "not_contactable"`, and the catalogue version `demo-buyers-2026-12`.
+- Fourteen buyers with invented names: eight in Kenya and six abroad (Germany, Italy, Japan, the United Arab Emirates, the United States and Canada). Each has the city where it takes the coffee, where it is based, the kinds of coffee it buys and a usual lot size. A web search on 2026-12-05 found no business under any of the six foreign names. Buyers abroad ship the coffee on themselves; the papers for that are not on TradeReady's list. Each record carries its provenance: `recordType: "demo_fixture"`, `contactability: "not_contactable"`, and the catalogue version `demo-buyers-2026-12-v2`.
 - A buyer matches when it receives in the lot's city and buys that kind of coffee. A lot inside its usual range is a **strong fit**, and one outside it a **partial fit**, with the reason. Buyers in the same city that buy the other kind are listed as not matching, with why.
 - The rules are fixed and shown on the page. There is no AI ranking and no scoring.
 
