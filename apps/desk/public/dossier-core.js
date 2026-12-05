@@ -6,7 +6,7 @@
 // partner computes them, by its own rules, from the exact arguments its agent ran with. The Desk checks their shape
 // here and never works out a price, a match or a requirement itself.
 
-import { BUSINESS, BUYERS, CURRENCY, DEMO_NOTICE, LOGISTICS, PARTNERS, TIME_ZONE, TRADEREADY, currentDraft, todayIso, validateBrief } from "./desk-core.js";
+import { BUSINESS, BUYERS, CURRENCY, DEMO_NOTICE, LOGISTICS, PARTNERS, RATES, RATE_DATE, TIME_ZONE, TRADEREADY, currentDraft, toUsdMinor, todayIso, validateBrief } from "./desk-core.js";
 
 const DOSSIER_KEY = "tradebridge-desk-dossier";
 /** The event the page listens to when a partner result or the RFQ review changes. */
@@ -156,7 +156,10 @@ function section(partner, view, brief) {
   return { partner: partner.name, site: partner.site, state: "ready", ...view };
 }
 
-const money = (minor) => `${CURRENCY} ${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2 }).format(minor / 100)}`;
+const money = (minor, currency = CURRENCY) => {
+  const { digits } = RATES[currency];
+  return `${currency} ${new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 10 ** digits)}`;
+};
 const daysUntil = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86400000);
 
 /**
@@ -219,8 +222,14 @@ export function composeDossier(now = new Date()) {
     if (open) flag("risk", `${open} readiness ${open === 1 ? "line needs" : "lines need"} your answer on TradeReady's page, and the lot leaves in ${days} ${days === 1 ? "day" : "days"}.`, TRADEREADY.name);
     const origin = readiness.items.find((i) => i.id === "certificate_of_origin");
     if (origin && brief.declaredValue && /USD 2,000/.test(origin.applicability)) {
-      const over = brief.declaredValue.minor > SIMPLIFIED_ORIGIN_LIMIT_MINOR;
-      flag(over ? "risk" : "assumption", `The private declared value, ${money(brief.declaredValue.minor)}, is ${over ? "over" : "within"} USD 2,000, so by TradeReady's certificate-of-origin line ${over ? "the simplified certificate does not apply: plan for an EAC Certificate of Origin from URA" : "the simplified certificate at the border may apply"}. Answer that question on TradeReady's page to see the line for your lot.`, "TradeBridge Desk, from TradeReady's line", origin.sources);
+      // A value in shillings is compared through its central bank's dated reference rate, and says so.
+      const { minor, currency } = brief.declaredValue;
+      const usd = toUsdMinor(minor, currency);
+      const converted = currency !== CURRENCY;
+      const shown = converted ? `${money(minor, currency)} (about ${money(usd)} at ${RATES[currency].source}'s rate of ${RATE_DATE})` : money(minor);
+      const over = usd > SIMPLIFIED_ORIGIN_LIMIT_MINOR;
+      const near = converted && Math.abs(usd - SIMPLIFIED_ORIGIN_LIMIT_MINOR) <= SIMPLIFIED_ORIGIN_LIMIT_MINOR * 0.05;
+      flag(over ? "risk" : "assumption", `The private declared value, ${shown}, is ${over ? "over" : "within"} USD 2,000, so by TradeReady's certificate-of-origin line ${over ? "the simplified certificate does not apply: plan for an EAC Certificate of Origin from URA" : "the simplified certificate at the border may apply"}.${near ? " It is within 5% of the limit, so the rate customs uses on the day may change the answer." : ""} Answer that question on TradeReady's page to see the line for your lot.`, "TradeBridge Desk, from TradeReady's line", origin.sources);
     }
   }
 

@@ -100,6 +100,18 @@ The **Dossier** tab brings together, for the brief on the page:
 
 **Export PDF** uses the browser's print dialog ("Save as PDF"). Only the dossier prints, with the demo notice and page numbers on every page (`src/index.css`). Partner results and RFQ edits stay in this browser (localStorage); **Clear results** forgets them.
 
+## Currencies
+
+Sellers and buyers here think in Uganda and Kenya shillings, so the Desk and TradeBridge Logistics show money in **USD, UGX or KES**. The visitor picks one; UGX is the default, and the choice is kept in this browser. The Desk passes it to the Logistics card it embeds (`&currency=`).
+
+- **Prices stay in US dollars.** Logistics' synthetic tariff is in USD. A converted amount is marked ≈, with the USD figure under it.
+- **Rates.** A note gives the rate, its central bank and its date, and says banks and forex bureaus set their own rates. The rates are in `packages/ui/src/lib/fx.ts`; no live rate service is called:
+  - UGX: Bank of Uganda's official cross rate for 4 Dec 2026, USD 1 = UGX 4,285.48;
+  - KES: Central Bank of Kenya's rate for 4 Dec 2026, USD 1 = KES 130.2.
+- **The declared value** can be given in UGX, KES or USD, and keeps the currency the visitor used. For the Dossier's USD 2,000 check (TradeReady's certificate-of-origin line), the Desk converts it at that rate (`RATES` in `desk-core.js`; a test checks both tables agree) and says so in the flag. Within 5% of the limit, the flag says the rate on the day may change the answer.
+- **The assistants' own answers** quote prices in US dollars, as the tariff gives them.
+- **Updating the rates:** read both pages again, then change both tables and their date.
+
 ## Security on every site
 
 All four sites share these protections:

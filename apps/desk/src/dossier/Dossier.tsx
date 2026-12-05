@@ -8,7 +8,7 @@ import { Checkbox } from "@tradebridge/ui/components/checkbox"
 import { Input } from "@tradebridge/ui/components/input"
 import { Textarea } from "@tradebridge/ui/components/textarea"
 import { Facts } from "@tradebridge/ui/kit/display/facts"
-import { Money } from "@tradebridge/ui/kit/display/money"
+import { CurrencyPicker, DisplayMoney, RateNote } from "@tradebridge/ui/kit/currency"
 import { StatusBadge, type Tone } from "@tradebridge/ui/kit/status-badge"
 import { formatDate, formatDateTime, formatNumber } from "@tradebridge/ui/lib/format"
 
@@ -142,7 +142,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
             ["Amount", `${formatNumber(brief.quantityKg)} kg (about ${formatNumber(brief.bags)} bags)`],
             ["Leaves", `${brief.shipDate.weekday}, ${formatDate(brief.shipDate.date)}`],
             ["Extra care", brief.handling.length ? brief.handling.map((h) => h.label).join(", ") : "None"],
-            ["Value (private, never sent)", brief.declaredValue ? <Money key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
+            ["Value (private, never sent)", brief.declaredValue ? <DisplayMoney key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
           ]}
         />
       </section>
@@ -183,11 +183,12 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
                     <td className="py-2 pr-3"><span className="font-medium">{o.name}</span><span className="block text-xs text-muted-foreground">{o.mode}{o.via ? ` via ${o.via}` : ""}</span></td>
                     <td className="py-2 pr-3 tabular-nums">{o.transitDays.min}–{o.transitDays.max}</td>
                     <td className="py-2 pr-3">{formatDate(o.arrival.earliest)} – {formatDate(o.arrival.latest)}</td>
-                    <td className="py-2 text-right tabular-nums"><Money minor={o.totalMinor} currency={logistics.currency} /></td>
+                    <td className="py-2 text-right tabular-nums"><DisplayMoney minor={o.totalMinor} currency={logistics.currency} /></td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <RateNote from={logistics.currency} />
           </div>
         )}
       </Part>
@@ -306,6 +307,7 @@ export function DossierPanel({ turns, siteNames }: { turns: Turn[]; siteNames: R
         <Button onClick={() => window.print()}><FileDownIcon aria-hidden /> Export PDF</Button>
         <Button variant="ghost" onClick={() => dossier.clearDossier()}><Trash2Icon aria-hidden /> Clear results</Button>
       </div>
+      <CurrencyPicker />
       <p className="text-xs text-muted-foreground">Export opens your browser's print dialog: choose "Save as PDF". The dossier stays in this browser; nothing is uploaded.</p>
       <DossierDocument d={d} trace={trace} editable />
       {createPortal(

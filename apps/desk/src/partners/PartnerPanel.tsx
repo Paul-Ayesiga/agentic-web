@@ -3,7 +3,7 @@ import { ArrowUpRightIcon, CircleAlertIcon, CircleCheckIcon, ClipboardCheckIcon,
 import { useIsDark } from "@tradebridge/ui/agent/theme"
 import { Button, buttonVariants } from "@tradebridge/ui/components/button"
 import { Facts } from "@tradebridge/ui/kit/display/facts"
-import { Money } from "@tradebridge/ui/kit/display/money"
+import { CurrencyPicker, DisplayMoney, useDisplayCurrency } from "@tradebridge/ui/kit/currency"
 import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
 import { formatDate, formatNumber } from "@tradebridge/ui/lib/format"
 import { cn } from "@tradebridge/ui/lib/utils"
@@ -24,6 +24,7 @@ const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}
  */
 export function PartnerPanel({ checked, onAsk, results }: { checked: Checked; onAsk: (question: string) => void; results: Partial<Record<string, string>> }) {
   const dark = useIsDark()
+  const currency = useDisplayCurrency()
   if (!checked.ok) {
     return (
       <section aria-labelledby="partners-heading" className="flex min-w-0 flex-col gap-4">
@@ -54,9 +55,10 @@ export function PartnerPanel({ checked, onAsk, results }: { checked: Checked; on
             ["Amount", `${formatNumber(brief.quantityKg)} kg (about ${formatNumber(brief.bags)} bags)`],
             ["Leaves", `${brief.shipDate.weekday}, ${formatDate(brief.shipDate.date)}`],
             ["Extra care", brief.handling.length ? brief.handling.map((h) => h.label).join(", ") : "None"],
-            ["Value (private)", brief.declaredValue ? <Money key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
+            ["Value (private)", brief.declaredValue ? <DisplayMoney key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
           ]}
         />
+        <CurrencyPicker />
         <Button size="lg" onClick={() => onAsk(core.ASK_ALL)}><SendIcon aria-hidden /> Ask all partner sites</Button>
         <p className="text-xs text-muted-foreground">You see each request, and decide, before anything is sent. No co-op name and no value ever go out.</p>
       </div>
@@ -86,7 +88,7 @@ export function PartnerPanel({ checked, onAsk, results }: { checked: Checked; on
             {result && (
               <div className="flex flex-col gap-2 pt-2">
                 <p className="text-sm text-muted-foreground">Shown by {possessive(partner.name)} own page, from exactly what its assistant ran for this brief.</p>
-                <PartnerFrame src={`${result}&view=card&theme=${dark ? "dark" : "light"}`} title={`${partner.name} result`} partnerId={partner.id} />
+                <PartnerFrame src={`${result}&view=card&theme=${dark ? "dark" : "light"}&currency=${currency}`} title={`${partner.name} result`} partnerId={partner.id} />
               </div>
             )}
           </div>

@@ -8,7 +8,8 @@ import { Separator } from "@tradebridge/ui/components/separator"
 import { DatePicker } from "@tradebridge/ui/kit/date-picker/date-picker"
 import { ChoiceCards } from "@tradebridge/ui/kit/fields/choice-cards"
 import { Segmented } from "@tradebridge/ui/kit/fields/segmented"
-import { formatDate, formatMoney, formatNumber } from "@tradebridge/ui/lib/format"
+import { useMoneyText } from "@tradebridge/ui/kit/currency"
+import { formatDate, formatNumber } from "@tradebridge/ui/lib/format"
 
 import type { Refusal } from "@/genui/schemas"
 import { core } from "@/lib/core"
@@ -33,10 +34,10 @@ const HANDLING_WORDS: Record<string, string> = {
   palletised: "Bags loaded on pallets for faster handling",
   temperature_log: "A small device records the temperature on the trip",
 }
-const HANDLING = core.HANDLING.map((h) => ({
+const handlingOptions = (money: (minor: number, currency: string) => string) => core.HANDLING.map((h) => ({
   value: h.id,
   title: h.label,
-  description: `${HANDLING_WORDS[h.id] ?? ""} · adds ${h.perKgMinor ? `${formatMoney(h.perKgMinor, core.CURRENCY)} per kg` : formatMoney(h.flatMinor, core.CURRENCY)}`,
+  description: `${HANDLING_WORDS[h.id] ?? ""} · adds ${h.perKgMinor ? `${money(h.perKgMinor, core.CURRENCY)} per kg` : money(h.flatMinor, core.CURRENCY)}`,
 }))
 const UNITS = [
   { value: "bags" as const, label: `Bags (${BAG_KG} kg)` },
@@ -61,6 +62,7 @@ function Question({ n, id, title, hint, children }: { n: number; id: string; tit
 
 /** The shipment, asked as five plain questions. Every answer re-estimates; a refused answer says why, in red. */
 export function ShipmentForm({ input, error, onChange }: { input: ShipmentInput; error: Refusal | null; onChange: (changes: Partial<ShipmentInput>) => void }) {
+  const money = useMoneyText()
   const today = core.todayIso()
   const lastDay = core.addDays(today, core.MAX_DAYS_AHEAD)
   const errorFor = (field: string) => (error?.field === field ? error.reason : undefined)
@@ -121,7 +123,7 @@ export function ShipmentForm({ input, error, onChange }: { input: ShipmentInput;
       <Separator />
 
       <Question n={5} id="q-handling" title="Does it need extra care?" hint="Optional. Pick any that apply.">
-        <ChoiceCards multiple aria-labelledby="q-handling" columns={1} options={HANDLING} value={input.handling} onValueChange={(handling) => onChange({ handling })} />
+        <ChoiceCards multiple aria-labelledby="q-handling" columns={1} options={handlingOptions(money)} value={input.handling} onValueChange={(handling) => onChange({ handling })} />
         {errorFor("handling") && <FieldError>{errorFor("handling")}</FieldError>}
       </Question>
 

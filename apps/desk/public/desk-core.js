@@ -12,6 +12,24 @@ export const MAX_DAYS_AHEAD = 90;
 // Dates follow East Africa Time, where the co-op and the demo corridor are.
 export const TIME_ZONE = "Africa/Nairobi";
 
+/**
+ * Official reference rates, units per US dollar, for the declared value only: it may be given in Uganda or Kenya
+ * shillings, and TradeReady's certificate-of-origin line names a limit in US dollars. Each is its own central bank's
+ * published rate, read 2026-12-05; the same figures as packages/ui/src/lib/fx.ts, which the pages use to show prices.
+ */
+export const RATE_DATE = "2026-12-04";
+export const RATES = {
+  USD: { perUsd: 1, digits: 2, source: null },
+  UGX: { perUsd: 4285.48, digits: 0, source: "Bank of Uganda" },
+  KES: { perUsd: 130.2, digits: 2, source: "Central Bank of Kenya" },
+};
+
+/** An amount in minor units of a currency in RATES, as US cents at the reference rate. */
+export function toUsdMinor(minor, currency) {
+  const rate = RATES[currency];
+  return Math.round((minor / 10 ** rate.digits / rate.perUsd) * 100);
+}
+
 export const BUSINESS = {
   name: "Nile Bean Co-op",
   location: "Kampala, Uganda",
@@ -117,7 +135,7 @@ const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -
 
 /** The plan's demonstration shipment: 500 kg of green coffee from Kampala to Nairobi, a week from today. */
 export function exampleBrief(now = new Date()) {
-  return { destination: "nairobi", commodity: "green_coffee", quantityKg: 500, shipDate: addDays(todayIso(now), 7), handling: ["moisture_protection"], declaredValueMinor: 225000 };
+  return { destination: "nairobi", commodity: "green_coffee", quantityKg: 500, shipDate: addDays(todayIso(now), 7), handling: ["moisture_protection"], declaredValueMinor: 9600000, declaredValueCurrency: "UGX" };
 }
 
 /** Buyer Exchange's page with this lot filled in, and the buyer an RFQ was drafted to, if any. */
@@ -149,7 +167,8 @@ function realDate(iso) {
 /**
  * Check a brief. Returns every problem at once, so the assistant can ask for all of them in one go.
  *
- * :param input: The brief's fields: destination, commodity, quantityKg, shipDate, handling, declaredValueMinor.
+ * :param input: The brief's fields: destination, commodity, quantityKg, shipDate, handling, declaredValueMinor and
+ *   declaredValueCurrency (USD, UGX or KES; USD when left out).
  * :return: {ok: true, brief, partnerRequests, estimateLink} or {ok: false, reason, issues: [{field, reason}]}.
  */
 export function validateBrief(input, now = new Date()) {
@@ -173,7 +192,11 @@ export function validateBrief(input, now = new Date()) {
   if (handling.includes(undefined)) issue("handling", `Extra care must be any of ${list(HANDLING.map((h) => h.id))}.`);
   const value = input?.declaredValueMinor;
   const hasValue = value !== null && value !== undefined && value !== "";
-  if (hasValue && !(Number.isInteger(Number(value)) && Number(value) >= 0)) issue("declaredValueMinor", "The declared value must be a whole number of US cents.");
+  const valueCurrency = input?.declaredValueCurrency ?? CURRENCY;
+  if (!Object.hasOwn(RATES, valueCurrency)) issue("declaredValueCurrency", `The value's currency must be one of ${list(Object.keys(RATES))}.`);
+  else if (hasValue && !(Number.isInteger(Number(value)) && Number(value) >= 0)) {
+    issue("declaredValueMinor", RATES[valueCurrency].digits ? `The declared value must be a whole number of ${valueCurrency} cents.` : `The declared value must be a whole number of ${valueCurrency}.`);
+  }
   // "as const" for TypeScript, so the page can tell the two results apart by ok.
   if (issues.length) return { ok: /** @type {const} */ (false), reason: issues.map((i) => i.reason).join(" "), issues };
 
@@ -193,7 +216,7 @@ export function validateBrief(input, now = new Date()) {
       shipDate: dated(input.shipDate),
       handling: handling.map((h) => ({ id: h.id, label: h.label })),
       // Private: stays on the Desk and is never put in a partner request.
-      declaredValue: hasValue ? { minor: Number(value), currency: CURRENCY, private: true } : null,
+      declaredValue: hasValue ? { minor: Number(value), currency: valueCurrency, private: true } : null,
     },
     // What each partner may see: no business name, buyer or value (linking.md: keep it under 140 characters).
     partnerRequests: {

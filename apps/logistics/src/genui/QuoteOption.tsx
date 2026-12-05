@@ -2,9 +2,9 @@ import { ChevronDownIcon, PlaneIcon, TruckIcon, WalletIcon, ZapIcon } from "luci
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@tradebridge/ui/components/collapsible"
 import { Facts } from "@tradebridge/ui/kit/display/facts"
-import { Money } from "@tradebridge/ui/kit/display/money"
+import { DisplayMoney } from "@tradebridge/ui/kit/currency"
 import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
-import { formatDate, formatMoney } from "@tradebridge/ui/lib/format"
+import { formatDate } from "@tradebridge/ui/lib/format"
 import { cn } from "@tradebridge/ui/lib/utils"
 
 import type { ShipmentQuote } from "./schemas"
@@ -31,7 +31,7 @@ export function QuoteOption({ option, currency, cheapest, fastest }: { option: O
             </div>
           </div>
         </div>
-        <Money minor={option.totalMinor} currency={currency} className="font-heading text-2xl font-bold sm:shrink-0" />
+        <DisplayMoney minor={option.totalMinor} currency={currency} className="font-heading text-2xl font-bold sm:shrink-0" />
       </div>
       <Facts
         facts={[
@@ -50,7 +50,7 @@ export function QuoteOption({ option, currency, cheapest, fastest }: { option: O
             {option.breakdown.map((line) => (
               <div key={line.label} className="contents">
                 <dt className="text-muted-foreground">{line.label}</dt>
-                <dd className="text-right tabular">{formatMoney(line.amountMinor, currency)}</dd>
+                <dd className="text-right tabular"><DisplayMoney minor={line.amountMinor} currency={currency} /></dd>
               </div>
             ))}
           </dl>

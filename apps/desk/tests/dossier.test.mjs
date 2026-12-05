@@ -74,10 +74,18 @@ test("the private value is compared with TradeReady's certificate-of-origin line
   const line = readiness().items.find((i) => i.id === "certificate_of_origin");
   const over = composeDossier(NOW).flags.find((f) => f.text.startsWith("The private declared value"));
   assert.equal(over.kind, "risk");
-  assert.match(over.text, /USD 2,250\.00, is over USD 2,000/);
+  assert.match(over.text, /UGX 9,600,000 \(about USD 2,240\.12 at Bank of Uganda's rate of 2026-12-04\), is over USD 2,000/);
+  assert.ok(!over.text.includes("within 5%"));
   assert.deepEqual(over.sources.map((s) => s.url), line.sources.map((s) => s.url));
-  saveDraft({ ...brief, declaredValueMinor: 150000 });
-  assert.equal(composeDossier(NOW).flags.find((f) => f.text.startsWith("The private declared value")).kind, "assumption");
+  saveDraft({ ...brief, declaredValueMinor: 150000, declaredValueCurrency: "USD" });
+  const within = composeDossier(NOW).flags.find((f) => f.text.startsWith("The private declared value"));
+  assert.equal(within.kind, "assumption");
+  assert.match(within.text, /USD 1,500\.00, is within USD 2,000/);
+  // Near the limit, a converted value says the rate on the day may change the answer.
+  saveDraft({ ...brief, declaredValueMinor: 8700000, declaredValueCurrency: "UGX" });
+  const near = composeDossier(NOW).flags.find((f) => f.text.startsWith("The private declared value"));
+  assert.equal(near.kind, "risk");
+  assert.match(near.text, /within 5% of the limit/);
   saveDraft({ ...brief, declaredValueMinor: null });
   assert.equal(composeDossier(NOW).flags.find((f) => f.text.startsWith("The private declared value")), undefined);
 });

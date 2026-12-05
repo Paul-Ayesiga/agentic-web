@@ -10,6 +10,8 @@ export type Draft = {
   shipDate: string
   handling: string[]
   declaredValueMinor: number | null
+  /** USD, UGX or KES; USD when missing (briefs saved before it existed). */
+  declaredValueCurrency?: string
 }
 
 const subscribe = (onChange: () => void) => {
@@ -37,6 +39,7 @@ export function useBrief() {
         shipDate: String(args.shipDate),
         handling: Array.isArray(args.handling) ? args.handling.map(String) : [],
         declaredValueMinor: typeof args.declaredValueMinor === "number" ? args.declaredValueMinor : null,
+        declaredValueCurrency: typeof args.declaredValueCurrency === "string" ? args.declaredValueCurrency : "USD",
       })
       setSource("assistant")
     }

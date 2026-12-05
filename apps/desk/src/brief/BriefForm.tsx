@@ -6,6 +6,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@t
 import { Separator } from "@tradebridge/ui/components/separator"
 import { DatePicker } from "@tradebridge/ui/kit/date-picker/date-picker"
 import { ChoiceCards } from "@tradebridge/ui/kit/fields/choice-cards"
+import { Segmented } from "@tradebridge/ui/kit/fields/segmented"
 import { formatDate, formatNumber } from "@tradebridge/ui/lib/format"
 
 import { core } from "@/lib/core"
@@ -21,6 +22,12 @@ const HANDLING_WORDS: Record<string, [string, string]> = {
   temperature_log: ["Temperature log", "A small device records the temperature"],
 }
 const HANDLING = core.HANDLING.map((h) => ({ value: h.id, title: HANDLING_WORDS[h.id]?.[0] ?? h.label, description: HANDLING_WORDS[h.id]?.[1] ?? "" }))
+
+const VALUE_CURRENCIES = [
+  { value: "UGX", label: "UGX" },
+  { value: "KES", label: "KES" },
+  { value: "USD", label: "USD" },
+]
 
 /** One question of the brief: a number, the question in plain words, and its answer. */
 function Question({ n, id, title, hint, children }: { n: number; id: string; title: string; hint?: ReactNode; children: ReactNode }) {
@@ -44,7 +51,9 @@ export function BriefForm({ draft, issues, onChange }: { draft: Draft; issues: {
   const lastDay = core.addDays(today, core.MAX_DAYS_AHEAD)
   const errorFor = (field: string) => issues.find((i) => i.field === field)?.reason
   const kg = Number(draft.quantityKg)
-  const dollars = draft.declaredValueMinor === null ? "" : String(draft.declaredValueMinor / 100)
+  const valueCurrency = draft.declaredValueCurrency ?? "USD"
+  const digits = core.RATES[valueCurrency as keyof typeof core.RATES]?.digits ?? 2
+  const amount = draft.declaredValueMinor === null ? "" : String(draft.declaredValueMinor / 10 ** digits)
   return (
     <form className="flex min-w-0 flex-col gap-8" onSubmit={(event) => event.preventDefault()}>
       <Question n={1} id="q-destination" title="Where is the coffee going?" hint={`It leaves from ${core.ORIGIN.city}, ${core.ORIGIN.country}.`}>
@@ -104,17 +113,25 @@ export function BriefForm({ draft, issues, onChange }: { draft: Draft; issues: {
 
       <Question n={6} id="q-value" title="What is it worth?" hint={<span className="inline-flex items-center gap-1.5"><LockIcon aria-hidden className="size-3.5" /> Optional and private: it stays on this Desk and is never sent to a partner site.</span>}>
         <div className="flex min-w-0 flex-col gap-2 sm:max-w-xs">
+          <Segmented
+            size="sm"
+            aria-label="The value's currency"
+            options={VALUE_CURRENCIES}
+            value={valueCurrency}
+            // Same amount, new currency: the visitor changes the unit, then types the figure.
+            onValueChange={(code) => onChange({ declaredValueCurrency: code, declaredValueMinor: null })}
+          />
           <InputGroup>
-            <InputGroupAddon><InputGroupText>USD</InputGroupText></InputGroupAddon>
+            <InputGroupAddon><InputGroupText>{valueCurrency}</InputGroupText></InputGroupAddon>
             <InputGroupInput
               aria-labelledby="q-value"
               aria-invalid={errorFor("declaredValueMinor") ? true : undefined}
               type="number"
               inputMode="decimal"
               min={0}
-              step="0.01"
-              value={dollars}
-              onChange={(event) => onChange({ declaredValueMinor: event.target.value === "" ? null : Math.round(Number(event.target.value) * 100) })}
+              step={digits ? "0.01" : "1"}
+              value={amount}
+              onChange={(event) => onChange({ declaredValueMinor: event.target.value === "" ? null : Math.round(Number(event.target.value) * 10 ** digits) })}
             />
           </InputGroup>
           {errorFor("declaredValueMinor") && <FieldError>{errorFor("declaredValueMinor")}</FieldError>}

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  addDays, BUSINESS, BUYERS, TRADEREADY, currentDraft, exampleBrief, getDeskProfile, getTradeBrief, LOGISTICS, MAX_DAYS_AHEAD, MAX_KG, PARTNERS, saveDraft, todayIso, validateBrief,
+  addDays, BUSINESS, BUYERS, RATES, RATE_DATE, TRADEREADY, currentDraft, toUsdMinor, exampleBrief, getDeskProfile, getTradeBrief, LOGISTICS, MAX_DAYS_AHEAD, MAX_KG, PARTNERS, saveDraft, todayIso, validateBrief,
 } from "../public/desk-core.js";
 
 const NOW = new Date("2026-12-05T09:00:00Z");
@@ -22,7 +22,7 @@ test("the example brief is the plan's demo shipment, and its partner request is 
   assert.equal(checked.partnerRequests[TRADEREADY.tool], "Readiness checklist: 500 kg green coffee, Kampala to Nairobi, Kenya, leaving 2026-12-12.");
   assert.deepEqual(Object.keys(checked.partnerRequests), PARTNERS.map((p) => p.tool));
   for (const line of Object.values(checked.partnerRequests)) {
-    for (const secret of [BUSINESS.name, "Nile", "2250", "2,250", "USD", "$"]) assert.ok(!line.includes(secret), `A request carries "${secret}".`);
+    for (const secret of [BUSINESS.name, "Nile", "9600000", "9,600,000", "UGX", "USD", "$"]) assert.ok(!line.includes(secret), `A request carries "${secret}".`);
   }
 });
 
@@ -54,6 +54,8 @@ test("each wrong field is refused with its own reason", () => {
     [{ handling: "moisture_protection" }, "handling"],
     [{ declaredValueMinor: -1 }, "declaredValueMinor"],
     [{ declaredValueMinor: 10.5 }, "declaredValueMinor"],
+    [{ declaredValueCurrency: "EUR" }, "declaredValueCurrency"],
+    [{ declaredValueCurrency: "toString" }, "declaredValueCurrency"],
   ]) {
     const refused = ok(changes);
     assert.equal(refused.ok, false, JSON.stringify(changes));
@@ -113,4 +115,29 @@ test("the profile lists every partner, and the estimate link opens the partner's
   const ready = new URL(ok({ quantityKg: 800, destination: "mombasa" }).tradereadyLink);
   assert.equal(ready.origin + "/", TRADEREADY.site);
   assert.deepEqual(Object.fromEntries(ready.searchParams), { destination: "Mombasa", commodity: "green_coffee", quantityKg: "800", shipDate: "2026-12-12" });
+});
+
+test("the declared value keeps the visitor's currency, and converts to US dollars only at the dated official rate", async () => {
+  assert.deepEqual(ok().brief.declaredValue, { minor: 9600000, currency: "UGX", private: true });
+  assert.deepEqual(ok({ declaredValueMinor: 22500000, declaredValueCurrency: "KES" }).brief.declaredValue, { minor: 22500000, currency: "KES", private: true });
+  // A brief saved before currencies existed is in US cents.
+  const { declaredValueCurrency: _gone, ...old } = exampleBrief(NOW);
+  assert.equal(validateBrief({ ...old, declaredValueMinor: 225000 }, NOW).brief.declaredValue.currency, "USD");
+  assert.equal(toUsdMinor(9600000, "UGX"), 224012);
+  assert.equal(toUsdMinor(26040000, "KES"), 200000);
+  assert.equal(toUsdMinor(225000, "USD"), 225000);
+  // The same figures, source by source, as the rate table the pages show prices with.
+  const fx = await import("../../../packages/ui/src/lib/fx.ts");
+  assert.equal(fx.RATE_DATE, RATE_DATE);
+  for (const [code, rate] of Object.entries(RATES)) {
+    assert.equal(fx.RATES[code].perUsd, rate.perUsd, code);
+    assert.equal(fx.minorDigits(code), rate.digits, code);
+    assert.equal(fx.RATES[code].source?.agency ?? null, rate.source, code);
+  }
+  assert.deepEqual(Object.keys(fx.RATES).sort(), Object.keys(RATES).sort());
+  // Prices: USD 335.00 is about UGX 1,435,636 and KES 43,617.00; round trips stay within one minor unit.
+  assert.equal(fx.convertMinor(33500, "USD", "UGX"), 1435636);
+  assert.equal(fx.convertMinor(33500, "USD", "KES"), 4361700);
+  assert.ok(Math.abs(fx.convertMinor(fx.convertMinor(33500, "USD", "UGX"), "UGX", "USD") - 33500) <= 1);
+  for (const code of ["UGX", "KES"]) assert.match(fx.RATES[code].source.url, /^https:\/\/www\.(bou\.or\.ug|centralbank\.go\.ke)\//);
 });

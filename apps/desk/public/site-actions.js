@@ -2,7 +2,7 @@
 // agent-manifest.json loads this module through "actions.module". Only the names in
 // "actions.agentTools" become model tools, called website_<name>.
 // The rules live in desk-core.js, which the React page imports by the same URL.
-import { COMMODITIES, DESTINATIONS, HANDLING, MAX_KG, getDeskProfile, getTradeBrief, validateBrief } from "./desk-core.js";
+import { COMMODITIES, DESTINATIONS, HANDLING, MAX_KG, RATES, getDeskProfile, getTradeBrief, validateBrief } from "./desk-core.js";
 import { composeDossier } from "./dossier-core.js";
 
 /** The event the React page listens to, so it shows what the action really returned. */
@@ -60,7 +60,8 @@ class SiteActions {
             quantityKg: { type: "number", minimum: 0, maximum: MAX_KG, description: "Kilograms. One bag is 60 kg." },
             shipDate: { type: "string", description: "The day it leaves, YYYY-MM-DD, East Africa Time." },
             handling: { type: "array", items: { type: "string", enum: HANDLING.map((h) => h.id) }, description: "Extra care, if any." },
-            declaredValueMinor: { type: "integer", minimum: 0, description: "The goods' value in US cents. Leave it out unless the visitor gave it or the current brief has it. Private: it stays on the Desk." },
+            declaredValueMinor: { type: "integer", minimum: 0, description: "The goods' value in the smallest unit of declaredValueCurrency: whole shillings for UGX, cents for USD and KES. Leave it out unless the visitor gave it or the current brief has it. Private: it stays on the Desk." },
+            declaredValueCurrency: { type: "string", enum: Object.keys(RATES), description: "The value's currency, as the visitor gave it: UGX (Uganda shillings), KES (Kenya shillings) or USD." },
           },
         },
         execute: SiteActions.publishing("validate_trade_brief", (args) => validateBrief(args)),

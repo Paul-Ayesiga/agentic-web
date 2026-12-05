@@ -138,10 +138,10 @@ test("private context stays with the caller: the partner gets only the approved 
   const [first] = net.partnerCalls();
   assert.deepEqual(first.sent.messages.filter((m) => m.role === "user").map((m) => m.content), [request]);
   const callerCalls = net.traffic.filter((r) => r.url === `${ROUTER}/chat/completions` && !net.partnerCalls().some((p) => p.body === r.body));
-  assert.ok(callerCalls.some((r) => r.body.includes("225000")), "The Desk's own assistant never saw the private value, so this test proves nothing.");
+  assert.ok(callerCalls.some((r) => r.body.includes("9600000")), "The Desk's own assistant never saw the private value, so this test proves nothing.");
   const sentToPartner = JSON.stringify(net.partnerCalls().map((r) => r.sent));
-  // The visitor's words, the private context, the co-op's name and the brief's private declared value (USD 2,250.00).
-  for (const privateText of ["margin", SECRET, "Nile Bean", "225000", "2250", "2,250"]) {
+  // The visitor's words, the private context, the co-op's name and the brief's private declared value (UGX 9,600,000).
+  for (const privateText of ["margin", SECRET, "Nile Bean", "9600000", "9,600,000", "UGX"]) {
     assert.ok(!sentToPartner.includes(privateText), `The partner's assistant saw "${privateText}".`);
   }
 });

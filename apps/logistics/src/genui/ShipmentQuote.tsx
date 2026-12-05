@@ -1,10 +1,10 @@
 import { CircleSlashIcon, FlaskConicalIcon, WalletIcon, ZapIcon } from "lucide-react"
 
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@tradebridge/ui/components/card"
-import { Money } from "@tradebridge/ui/kit/display/money"
+import { CurrencyPicker, DisplayMoney, RateNote, useMoneyText } from "@tradebridge/ui/kit/currency"
 import { Stat, StatGrid } from "@tradebridge/ui/kit/stat"
 import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
-import { formatDate, formatDateTime, formatMoney, formatNumber } from "@tradebridge/ui/lib/format"
+import { formatDate, formatDateTime, formatNumber } from "@tradebridge/ui/lib/format"
 
 import { QuoteOption } from "./QuoteOption"
 import type { ShipmentQuote as Quote } from "./schemas"
@@ -33,7 +33,7 @@ function OptionRow({ option, currency, tags }: { option: Quote["options"][number
           {option.transitDays.min} to {option.transitDays.max} days · arrives {formatDate(option.estimatedArrival.earliest.date)} to {formatDate(option.estimatedArrival.latest.date)}
         </p>
       </div>
-      <Money minor={option.totalMinor} currency={currency} className="shrink-0 font-semibold" />
+      <DisplayMoney minor={option.totalMinor} currency={currency} className="shrink-0 font-semibold" />
     </li>
   )
 }
@@ -44,6 +44,7 @@ function OptionRow({ option, currency, tags }: { option: Quote["options"][number
  */
 export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?: boolean }) {
   const { request, currency, options } = data
+  const money = useMoneyText()
   const cheapest = options[0]!
   const fastest = options.reduce((best, o) => (o.transitDays.min < best.transitDays.min ? o : best))
   const arrives = (o: Quote["options"][number]) => `arrives ${formatDate(o.estimatedArrival.earliest.date)} to ${formatDate(o.estimatedArrival.latest.date)}`
@@ -59,9 +60,10 @@ export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-8">
+        {!compact && <CurrencyPicker />}
         <StatGrid className="xl:grid-cols-2">
-          <Stat label="Cheapest" icon={WalletIcon} value={<Money minor={cheapest.totalMinor} currency={currency} />} hint={`${cheapest.name}, ${arrives(cheapest)}`} />
-          <Stat label="Fastest" icon={ZapIcon} value={`${fastest.transitDays.min} to ${fastest.transitDays.max} days`} hint={`${fastest.name}, ${formatMoney(fastest.totalMinor, currency)}`} />
+          <Stat label="Cheapest" icon={WalletIcon} value={<DisplayMoney minor={cheapest.totalMinor} currency={currency} />} hint={`${cheapest.name}, ${arrives(cheapest)}`} />
+          <Stat label="Fastest" icon={ZapIcon} value={`${fastest.transitDays.min} to ${fastest.transitDays.max} days`} hint={`${fastest.name}, ${money(fastest.totalMinor, currency)}`} />
         </StatGrid>
 
         <section aria-labelledby="all-options" className="flex flex-col gap-4">
@@ -109,6 +111,7 @@ export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?
         )}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <div className="w-full"><RateNote from={currency} /></div>
         <span className="font-semibold text-warning-foreground">{data.notice}</span>
         <span aria-hidden>·</span>
         <span>Tariff <span className="font-mono">{data.tariffVersion}</span></span>
