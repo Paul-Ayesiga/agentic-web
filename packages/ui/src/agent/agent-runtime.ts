@@ -50,8 +50,14 @@ function noteAutoConsent(info: ConsentInfo, mode: "once" | "autopilot") {
 
 // One boot per page. StrictMode runs effects twice in development; the runtime must not mount twice.
 let booting: Promise<Booted> | null = null
+let runtimeBase: string | null = null
+
+/** A module of the official runtime, from the same folder the page booted it from. */
+export const runtimeModule = (name: string) =>
+  runtimeBase ? import(/* @vite-ignore */ new URL(`runtime/${name}`, runtimeBase).href) : Promise.reject(new Error("Runtime not booted."))
 
 function bootRuntime(siteBase: string): Promise<Booted> {
+  runtimeBase ??= siteBase
   booting ??= import(/* @vite-ignore */ new URL("runtime/index.js", siteBase).href).then(({ boot }) =>
     boot("#agent-app", {
       originUrl: siteBase,

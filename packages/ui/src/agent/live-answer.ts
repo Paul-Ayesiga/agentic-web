@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 
-import { bootedRuntime } from "./agent-runtime"
+import { bootedRuntime, runtimeModule } from "./agent-runtime"
+import { settledMarkdown } from "./settled-markdown"
 
 // The official chat shows one status line while a turn runs and the whole answer at the end. The runtime still
 // streams: every chunk of every model call is a trace "update" with streamChunk. This shows the chunks of the front
@@ -28,13 +29,25 @@ export function useLiveAnswer(enabled: boolean) {
     let text = ""
     let turns = 0
     let quiet: ReturnType<typeof setTimeout> | undefined
+    let frame = 0
+    // The runtime's own renderer (DOM nodes only, never HTML), so the final answer looks the same when it takes over.
+    let render: ((el: HTMLElement, md: string) => void) | null = null
+    runtimeModule("cruse-render.js").then((m) => { render = m.renderMarkdown }, () => {})
 
-    const show = () => {
-      // Markdown arrives raw; the final answer renders it. Bold markers would only flicker here.
-      bubble.textContent = text.replaceAll("**", "")
-      if (text && !bubble.isConnected) msgs.append(bubble)
-      if (!text) bubble.remove()
+    const draw = () => {
+      frame = 0
+      if (render) render(bubble, settledMarkdown(text))
+      else bubble.textContent = settledMarkdown(text).replaceAll("**", "")
       msgs.scrollTop = msgs.scrollHeight
+    }
+    const show = () => {
+      if (text && !bubble.isConnected) msgs.append(bubble)
+      if (!text) {
+        bubble.remove()
+        bubble.replaceChildren()
+        return
+      }
+      frame ||= requestAnimationFrame(draw)
     }
     const reset = () => {
       text = ""
@@ -86,6 +99,7 @@ export function useLiveAnswer(enabled: boolean) {
       trace?.removeEventListener("event", onEvent)
       observer.disconnect()
       clearTimeout(quiet)
+      cancelAnimationFrame(frame)
       bubble.remove()
     }
   }, [enabled])
