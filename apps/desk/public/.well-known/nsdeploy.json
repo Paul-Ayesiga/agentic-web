@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tradebridge_desk",
+      "front_man": "tradebridge_coordinator",
+      "aliases": [
+        "tradebridge_desk",
+        "tradebridge_coordinator"
+      ],
+      "url": "tradebridge_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

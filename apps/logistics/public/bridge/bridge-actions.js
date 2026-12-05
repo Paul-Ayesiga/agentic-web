@@ -13,11 +13,11 @@ import { definitions } from "../site-actions.js";
 class BridgeActions {
   /**
    * The sites allowed to call these reads, as exact origins with the port. Never "*".
-   * http://127.0.0.1:8080 is TradeBridge SME in local development, https://tradebridge-sme.tradebridge-logistics.workers.dev the hosted SME site.
+   * http://127.0.0.1:8080 is TradeBridge Desk in local development, https://tradebridge-desk.tradebridge-logistics.workers.dev the hosted Desk.
    */
   static CALLERS = [
     "http://127.0.0.1:8080",
-    "https://tradebridge-sme.tradebridge-logistics.workers.dev",
+    "https://tradebridge-desk.tradebridge-logistics.workers.dev",
   ];
 
   /** The page actions shared here, by name. */

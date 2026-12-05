@@ -1,0 +1,79 @@
+{
+  "brand": "TradeBridge Desk",
+  "networks": [
+    {
+      "name": "tradebridge_desk",
+      "front_man": "tradebridge_coordinator",
+      "hocon": "./tradebridge_desk.network.json",
+      "description": "Plan a fictional coffee co-operative's shipment from Kampala: keep a checked trade brief and, with your consent, ask partner sites such as TradeBridge Logistics for illustrative delivery prices.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Get delivery prices for my trade brief.",
+        "I want to send 800 kg of green coffee to Mombasa next Friday, kept dry.",
+        "Is my trade brief ready, and what would go to the partner sites?",
+        "Can you book the truck and find me a buyer in Nairobi?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "https://tradebridge-logistics.tradebridge-logistics.workers.dev"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers only after the visitor agrees on a card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tradebridge_desk",
+    "front_man": "tradebridge_coordinator",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#445cab"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tradebridge_desk",
+        "front_man": "tradebridge_coordinator",
+        "aliases": [
+          "tradebridge_desk",
+          "tradebridge_coordinator"
+        ],
+        "url": "tradebridge_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_profile",
+      "get_trade_brief",
+      "validate_trade_brief"
+    ]
+  }
+}

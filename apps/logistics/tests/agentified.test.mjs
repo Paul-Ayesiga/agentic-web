@@ -15,7 +15,7 @@ import { ScriptedModel } from "./scripted_model.mjs";
 
 const NETWORK_NAME = "tradebridge_logistics";
 const BASE = "http://localhost:8082";
-const SME_ORIGINS = ["http://127.0.0.1:8080", "https://tradebridge-sme.tradebridge-logistics.workers.dev"];
+const DESK_ORIGINS = ["http://127.0.0.1:8080", "https://tradebridge-desk.tradebridge-logistics.workers.dev"];
 const ACTIONS = ["get_logistics_profile", "get_route_catalog", "estimate_route_quote"];
 const SHARED = ["get_route_catalog", "estimate_route_quote"];
 // Most characters one model call may send: the system prompt and every tool definition.
@@ -114,13 +114,13 @@ test("every agentTools name is a registered, local-only read action with no TODO
   }
 });
 
-test("the bridge shares only the route and quote reads, only with the SME origins", async () => {
+test("the bridge shares only the route and quote reads, only with the Desk origins", async () => {
   const definitions = await bridgeDefinitions();
   assert.deepEqual(definitions.map((d) => d.name), SHARED);
   for (const definition of definitions) {
     assert.equal(definition.effect, "read");
     assert.equal(definition.availability, "bridge");
-    assert.deepEqual(definition.callerOrigins, SME_ORIGINS);
+    assert.deepEqual(definition.callerOrigins, DESK_ORIGINS);
   }
   // The runtime accepts the bridge's definitions as registered.
   const bridgeRegistry = new ActionRegistry();

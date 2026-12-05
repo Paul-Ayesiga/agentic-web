@@ -165,7 +165,7 @@ export function ActivityView({
       ))}
       <div className="flex flex-wrap items-center gap-2">
         {onDownload && (
-          <Button variant="outline" size="sm" onClick={onDownload}>
+          <Button variant="outline" size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-left" onClick={onDownload}>
             <DownloadIcon /> Download the trace since this page opened (JSON)
           </Button>
         )}

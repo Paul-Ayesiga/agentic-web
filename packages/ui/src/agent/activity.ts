@@ -241,6 +241,8 @@ export class ActivityLog {
       }
       const partner = this.names.partners[ev.tool]
       if (partner) return { id, kind: "partner", title: `Asked ${partner}`, detail: String(args.request ?? ""), site, status: "running" }
+      const agent = this.names.agents[ev.tool] // another agent in this site's network
+      if (agent) return { id, kind: "agent", title: `Asked ${agent}`, detail: String(args.request ?? ""), site, status: "running" }
       return { id, kind: "action", title: `Used ${ev.tool}`, site, args, status: "running" }
     }
     if (ev.kind === "remote_fetch") {
