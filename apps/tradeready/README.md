@@ -57,6 +57,10 @@ The page works without AI. Fill in the shipment, then answer the yes/no question
 
 The value question (USD 2,000 or less) decides which certificate of origin the line describes: simplified at the border, or an EAC certificate from URA. Only the visitor's yes or no is used. The value itself is never asked for and never sent.
 
+## Selling abroad (demo examples)
+
+For a buyer abroad (`sellingTo`: germany, italy, japan, uae, usa or canada), the checklist adds lines for transit through Kenya and for the buyer's country, such as the EU deforestation rules, Japan's food import notification, the FDA prior notice or a Safe Food for Canadians licence. **These lines are demo examples.** They were written for the demonstration from general trade knowledge, not from the official catalogue above. Each one is marked `demo: true`, carries the label "Demo example", has no source and is always "Ask the authority". The four Kenya-import lines are set aside as not needed, which is a demo assumption that the coffee only passes through Kenya. The Desk passes `sellingTo` when the seller drafts a message to a buyer abroad.
+
 ## The agent network
 
 `public/tradeready_network.hocon` builds the network `tradeready_network`, which has two agents:

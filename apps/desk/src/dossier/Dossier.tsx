@@ -19,7 +19,7 @@ type Flag = { kind: "unknown" | "risk" | "missing" | "assumption"; text: string;
 type Section<T> = { partner: string; site: string; state: "not_asked" } | { partner: string; site: string; state: "other_brief"; receivedAt: string } | ({ partner: string; site: string; state: "ready"; notice: string; version: string; computedAt: string; receivedAt: string } & T)
 type Logistics = { currency: string; options: { name: string; mode: string; via: string | null; totalMinor: number; transitDays: { min: number; max: number }; arrival: { earliest: string; latest: string } }[] }
 type Buyers = { matches: { buyerId: string; label: string; kind: string; city: string; basedIn: string | null; fit: string; reasons: string[] }[] }
-type Readiness = { items: { id: string; stage: string; title: string; status: string; who: string; nextStep: string | null; sources: Source[] }[]; disclaimer: string[] }
+type Readiness = { items: { id: string; stage: string; title: string; status: string; who: string; nextStep: string | null; sources: Source[]; demo: boolean }[]; disclaimer: string[] }
 type Rfq = { state: "not_drafted" } | { state: "draft" | "reviewed"; buyerId: string; buyerLabel: string; subject: string; body: string; edited: boolean; reviewedAt: string | null; placeholdersLeft: string[]; notes: string[] }
 type Brief = Extract<ReturnType<typeof core.validateBrief>, { ok: true }>["brief"]
 type Ready = { ready: true; notice: string; generatedAt: string; brief: Brief; flags: Flag[]; sections: { logistics: Section<Logistics>; buyers: Section<Buyers>; readiness: Section<Readiness>; rfq: Rfq } }
@@ -244,11 +244,11 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
                   <li key={i.id} className="flex flex-col gap-1.5 rounded-lg border p-3 text-sm">
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <span className="min-w-0 font-medium">{i.title}</span>
-                      <StatusBadge tone={tone}>{label}</StatusBadge>
+                      <span className="flex flex-wrap gap-1.5">{i.demo && <StatusBadge tone="muted">Demo example</StatusBadge>}<StatusBadge tone={tone}>{label}</StatusBadge></span>
                     </div>
                     <span className="text-muted-foreground">{i.stage} · {i.who}</span>
                     {i.nextStep && <span>{i.nextStep}</span>}
-                    {i.sources.length ? <SourceLinks sources={i.sources} /> : <span className="text-xs font-medium text-warning-foreground">No official source found yet.</span>}
+                    {i.sources.length ? <SourceLinks sources={i.sources} /> : <span className="text-xs font-medium text-warning-foreground">{i.demo ? "Demo example: no official source behind it." : "No official source found yet."}</span>}
                   </li>
                 )
               })}

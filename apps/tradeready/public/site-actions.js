@@ -10,6 +10,7 @@ import {
   MAX_DAYS_AHEAD,
   MAX_KG,
   QUESTIONS,
+  SELL_TO,
   assessReadiness,
   findSources,
   getTradeReadyProfile,
@@ -61,6 +62,7 @@ class SiteActions {
           required: ["destination", "commodity", "quantityKg"],
           properties: {
             destination: { type: "string", minLength: 1, maxLength: 80, description: `City in Kenya the coffee goes to. Covered: ${MARKET_NAMES}.` },
+            sellingTo: { type: "string", enum: SELL_TO.map((t) => t.id), description: "Where the buyer is. kenya (the default) for a buyer in Kenya; any other adds clearly labelled demo example lines for transit through Kenya and the buyer's country. Leave out unless the visitor named a buyer abroad." },
             commodity: { type: "string", enum: COMMODITIES.map((c) => c.id), description: "Commodity id." },
             quantityKg: { type: "number", description: `Quantity in kilograms, above 0 and at most ${MAX_KG}. Bags are 60 kg.` },
             shipDate: { type: "string", format: "date", description: `Date the coffee leaves Kampala, YYYY-MM-DD, from today up to ${MAX_DAYS_AHEAD} days ahead. Optional.` },

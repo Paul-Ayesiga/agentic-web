@@ -1,4 +1,4 @@
-import { CoffeeIcon, MapPinIcon } from "lucide-react"
+import { CoffeeIcon, GlobeIcon, MapPinIcon } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { FieldDescription } from "@tradebridge/ui/components/field"
@@ -17,6 +17,7 @@ import type { Shipment } from "./useChecklist"
 const MARKETS = core.MARKETS.map((m) => ({ value: m.city, title: m.city, icon: MapPinIcon, description: `${m.country} · from Kampala` }))
 const COMMODITY_WORDS: Record<string, string> = { green_coffee: "Unroasted beans, in bags", roasted_coffee: "Roasted beans, in bags" }
 const COMMODITIES = core.COMMODITIES.map((c) => ({ value: c.id, title: c.label, icon: CoffeeIcon, description: COMMODITY_WORDS[c.id] ?? "" }))
+const SELL_TO = core.SELL_TO.map((t) => ({ value: t.id, title: t.country, icon: t.id === "kenya" ? MapPinIcon : GlobeIcon, description: t.id === "kenya" ? "Sold in Kenya" : "Ships on from Kenya · demo papers" }))
 const VALUE_OPTIONS = [
   { value: "yes", label: "USD 2,000 or less" },
   { value: "no", label: "More" },
@@ -51,13 +52,19 @@ export function ShipmentForm({ shipment, onChange }: { shipment: Shipment; onCha
 
       <Separator />
 
-      <Question n={2} id="q-commodity" title="What is it?">
+      <Question n={2} id="q-sell-to" title="Where is the buyer?" hint="A buyer abroad takes the coffee in Kenya and ships it on. Those extra papers are demo examples.">
+        <ChoiceCards aria-labelledby="q-sell-to" columns={3} options={SELL_TO} value={shipment.sellingTo} onValueChange={(sellingTo) => onChange({ sellingTo })} />
+      </Question>
+
+      <Separator />
+
+      <Question n={3} id="q-commodity" title="What is it?">
         <ChoiceCards aria-labelledby="q-commodity" columns={2} options={COMMODITIES} value={shipment.commodity} onValueChange={(commodity) => onChange({ commodity })} />
       </Question>
 
       <Separator />
 
-      <Question n={3} id="q-quantity" title="How much?">
+      <Question n={4} id="q-quantity" title="How much?">
         <div className="flex min-w-0 flex-col gap-2 sm:max-w-xs">
           <InputGroup>
             <InputGroupInput
@@ -80,7 +87,7 @@ export function ShipmentForm({ shipment, onChange }: { shipment: Shipment; onCha
 
       <Separator />
 
-      <Question n={4} id="q-date" title="When does it leave?" hint={`Optional: it shows how many days you have. Any day from today to ${formatDate(lastDay)}, East Africa Time.`}>
+      <Question n={5} id="q-date" title="When does it leave?" hint={`Optional: it shows how many days you have. Any day from today to ${formatDate(lastDay)}, East Africa Time.`}>
         <div className="flex min-w-0 flex-col gap-2 sm:max-w-xs">
           <DatePicker id="ship-date" value={shipment.shipDate} min={today} max={lastDay} timeZone={core.TIME_ZONE} onChange={(shipDate) => onChange({ shipDate })} />
         </div>
@@ -88,7 +95,7 @@ export function ShipmentForm({ shipment, onChange }: { shipment: Shipment; onCha
 
       <Separator />
 
-      <Question n={5} id="q-value" title="What is it worth?" hint="It decides which certificate of origin applies. Only your answer is used, and it stays on this page.">
+      <Question n={6} id="q-value" title="What is it worth?" hint="It decides which certificate of origin applies. Only your answer is used, and it stays on this page.">
         <Segmented
           aria-labelledby="q-value"
           options={VALUE_OPTIONS}

@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, CircleCheckIcon, CircleHelpIcon, CircleXIcon, ClipboardListIcon, FileSearchIcon, MessageCircleQuestionIcon, ScaleIcon, type LucideIcon } from "lucide-react"
+import { ArrowUpRightIcon, CircleCheckIcon, CircleHelpIcon, CircleXIcon, ClipboardListIcon, FileSearchIcon, FlaskConicalIcon, MessageCircleQuestionIcon, ScaleIcon, type LucideIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@tradebridge/ui/components/alert"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@tradebridge/ui/components/card"
@@ -18,6 +18,12 @@ export const STATUS_VIEW: Record<Status, { label: string; tone: Tone; icon: Luci
   not_applicable: { label: "Not needed", tone: "muted", icon: CircleXIcon },
 }
 const ORDER = Object.keys(STATUS_VIEW) as Status[]
+
+/** A line written for the demonstration, not from the official catalogue: it says so where the title is. */
+const DemoTag = ({ item }: { item: ReadinessItem }) => (item.demo ? <StatusBadge tone="muted" icon={FlaskConicalIcon}>Demo example</StatusBadge> : null)
+const NoSource = ({ item }: { item: ReadinessItem }) => (
+  <p className="font-medium text-warning-foreground">{item.demo ? "Demo example: no official source behind it." : "No official source found yet."}</p>
+)
 
 const ANSWER_OPTIONS = [
   { value: "yes", label: "Yes" },
@@ -59,7 +65,7 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
       <li className="flex flex-col gap-1.5 rounded-xl border p-3" data-status={item.status}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="min-w-0 text-sm font-semibold">{item.title}</p>
-          <StatusBadge tone={view.tone} icon={view.icon}>{view.label}</StatusBadge>
+          <span className="flex flex-wrap gap-1.5"><DemoTag item={item} /><StatusBadge tone={view.tone} icon={view.icon}>{view.label}</StatusBadge></span>
         </div>
         {item.nextStep && <p className="text-sm">{item.nextStep}</p>}
         <details className="text-sm">
@@ -70,7 +76,7 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
             {item.caveats.length > 0 && <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">{item.caveats.map((c) => <li key={c}>{c}</li>)}</ul>}
             {item.sources.length > 0
               ? <ul className="flex flex-col gap-3">{item.sources.map((s) => <SourceLine key={s.id} source={s} compact />)}</ul>
-              : <p className="font-medium text-warning-foreground">No official source found yet.</p>}
+              : <NoSource item={item} />}
           </div>
         </details>
       </li>
@@ -80,7 +86,7 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
     <li className="flex flex-col gap-3 rounded-xl border p-4" data-status={item.status}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="min-w-0 font-semibold">{item.title}</p>
-        <StatusBadge tone={view.tone} icon={view.icon}>{view.label}</StatusBadge>
+        <span className="flex flex-wrap gap-1.5"><DemoTag item={item} /><StatusBadge tone={view.tone} icon={view.icon}>{view.label}</StatusBadge></span>
       </div>
       <p className="text-sm">{item.applicability}</p>
       <dl className="grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
@@ -110,7 +116,7 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
           <ul className="mt-2 flex flex-col gap-3 border-l-2 pl-3">{item.sources.map((s) => <SourceLine key={s.id} source={s} compact={compact} />)}</ul>
         </details>
       ) : (
-        <p className="text-sm font-medium text-warning-foreground">No official source found yet.</p>
+        <div className="text-sm"><NoSource item={item} /></div>
       )}
     </li>
   )
@@ -130,7 +136,7 @@ export function Checklist({ data, onAnswer, compact = false }: { data: Readiness
       <CardHeader>
         <CardTitle className="font-heading text-2xl font-bold">Papers for this trip</CardTitle>
         <CardDescription className="text-sm">
-          {formatNumber(request.quantityKg)} kg of {request.commodityLabel.toLowerCase()}, {request.origin} to {request.destination}
+          {formatNumber(request.quantityKg)} kg of {request.commodityLabel.toLowerCase()}, {request.origin} to {request.destination}{request.sellingTo ? `, then by sea to a buyer in ${request.sellingTo}` : ""}
           {request.shipDate ? `, leaving ${request.shipDate.weekday} ${formatDate(request.shipDate.date)} (${request.shipDate.daysFromToday === 0 ? "today" : `in ${request.shipDate.daysFromToday} days`})` : ""}
         </CardDescription>
         <CardAction>

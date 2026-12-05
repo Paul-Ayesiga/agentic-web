@@ -194,7 +194,7 @@ function PageTitle({ title, lead }: { title: string; lead?: string }) {
 /** Which partner pages to show for this shipment: the ones its assistant ran, or the ones the visitor asked here. */
 function usePartnerLinks(draft: Draft, checked: ReturnType<typeof core.validateBrief>, turns: Turn[]) {
   const key = checked.ok ? JSON.stringify(checked.partnerRequests) : ""
-  const [kept, setKept] = useKept<{ key: string; asked: boolean; buyerId: string }>("tradebridge-asked", { key: "", asked: false, buyerId: "" })
+  const [kept, setKept] = useKept<{ key: string; asked: boolean; buyerId: string; sellingTo?: string | null }>("tradebridge-asked", { key: "", asked: false, buyerId: "" })
   const mine = kept.key === key ? kept : { key, asked: false, buyerId: "" }
   const agent = partnerResults(draft, turns)
   const links: Partial<Record<PartnerId, string>> = {}
@@ -206,11 +206,17 @@ function usePartnerLinks(draft: Draft, checked: ReturnType<typeof core.validateB
     links.logistics = agent[core.LOGISTICS.tool] ?? (mine.asked ? checked.estimateLink : undefined)
     links.buyers = drafted ?? agent[core.BUYERS.tool] ?? (mine.asked ? checked.buyersLink : undefined)
     links.tradeready = agent[core.TRADEREADY.tool] ?? (mine.asked ? checked.tradereadyLink : undefined)
+    // Writing to a buyer abroad asks TradeReady for the papers to sell there too (its demo example lines).
+    if (links.tradeready && mine.sellingTo) {
+      const url = new URL(links.tradeready)
+      url.searchParams.set("sellingTo", mine.sellingTo)
+      links.tradeready = url.href
+    }
   }
   return {
     links,
     ask: () => setKept({ ...mine, key, asked: true }),
-    draftTo: (buyerId: string) => setKept({ ...mine, key, buyerId }),
+    draftTo: (buyerId: string, sellingTo: string | null) => setKept({ ...mine, key, buyerId, sellingTo }),
   }
 }
 

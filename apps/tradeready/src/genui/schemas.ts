@@ -37,6 +37,7 @@ const item = z.object({
   nextStep: z.nullable(z.string()),
   sources: z.array(source),
   caveats: z.array(z.string()),
+  demo: z.boolean(),
 })
 
 export const readinessSchema = z.object({
@@ -52,6 +53,7 @@ export const readinessSchema = z.object({
     quantityKg: z.number().check(z.positive()),
     bags: z.number(),
     shipDate: z.nullable(z.object({ date: z.string(), weekday: z.string(), daysFromToday: z.number() })),
+    sellingTo: z.nullable(z.string()),
   }),
   method: z.string(),
   summary: z.record(STATUS, z.number()),

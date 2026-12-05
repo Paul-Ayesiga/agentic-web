@@ -104,13 +104,27 @@ function Headlines() {
   )
 }
 
-/** A partner's buyer list can draft a message to one buyer; the visitor chooses to, for the best match. */
-function DraftButton({ onDraft }: { onDraft: (buyerId: string) => void }) {
+/** The visitor picks a matched buyer to draft a message to. A buyer abroad also brings its country's papers. */
+function DraftButtons({ onDraft }: { onDraft: (buyerId: string, sellingTo: string | null) => void }) {
   const d = useDossier()
-  if (!d.ready || d.sections.buyers.state !== "ready" || d.sections.rfq.state !== "not_drafted") return null
-  const best = d.sections.buyers.matches[0]
-  if (!best) return null
-  return <Button variant="outline" className="self-start" onClick={() => onDraft(best.buyerId)}><MailIcon aria-hidden /> Draft a message to {best.label}</Button>
+  if (!d.ready || d.sections.buyers.state !== "ready" || !d.sections.buyers.matches.length) return null
+  const { rfq } = d.sections
+  const drafted = rfq.state === "not_drafted" ? null : rfq.buyerId
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium">{drafted ? "Write to a different buyer instead?" : "Draft a message to one of them:"}</p>
+      <div className="flex flex-wrap gap-2">
+        {d.sections.buyers.matches.map((m) => {
+          const country = m.basedIn?.split(", ").at(-1) ?? null
+          return (
+            <Button key={m.buyerId} variant={m.buyerId === drafted ? "default" : "outline"} size="sm" aria-pressed={m.buyerId === drafted} onClick={() => onDraft(m.buyerId, country === "Kenya" ? null : country)}>
+              <MailIcon aria-hidden /> {m.label}{country && <span className="font-normal opacity-80">, {country}</span>}
+            </Button>
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 /**
@@ -122,7 +136,7 @@ export function Answers({ checked, links, onAsk, onDraft, onEdit, onNext }: {
   /** Each partner's page for this shipment, once the visitor asked it (here or through the assistant). */
   links: Partial<Record<PartnerId, string>>
   onAsk: () => void
-  onDraft: (buyerId: string) => void
+  onDraft: (buyerId: string, sellingTo: string | null) => void
   onEdit: () => void
   onNext: () => void
 }) {
@@ -151,7 +165,7 @@ export function Answers({ checked, links, onAsk, onDraft, onEdit, onNext }: {
               <p className="text-xs text-muted-foreground">Answer from {partner.name}</p>
             </div>
             <PartnerFrame src={`${link}&view=card&theme=${dark ? "dark" : "light"}&currency=${currency}`} title={`${title}, from ${partner.name}`} partnerId={id} />
-            {id === "buyers" && <DraftButton onDraft={onDraft} />}
+            {id === "buyers" && <DraftButtons onDraft={onDraft} />}
           </section>
         )
       })}

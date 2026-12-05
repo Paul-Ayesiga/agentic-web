@@ -6,6 +6,8 @@ import { core, RESULT_EVENT } from "@/lib/core"
 /** The shipment as the controls hold it. Answers are the visitor's own and never leave this page in a link. */
 export type Shipment = {
   destination: string
+  /** Where the buyer is: "kenya", or a country the coffee ships on to. */
+  sellingTo: string
   commodity: string
   quantityKg: number | ""
   shipDate: string
@@ -15,12 +17,12 @@ export type Shipment = {
 type ActionResult = { action: string; arguments: Record<string, unknown>; result: unknown }
 
 function initialShipment(): Shipment {
-  return { destination: core.MARKETS[0]!.city, commodity: core.COMMODITIES[0]!.id, quantityKg: 500, shipDate: core.addDays(core.todayIso(), 7), answers: {} }
+  return { destination: core.MARKETS[0]!.city, sellingTo: "kenya", commodity: core.COMMODITIES[0]!.id, quantityKg: 500, shipDate: core.addDays(core.todayIso(), 7), answers: {} }
 }
 
 /**
  * A shipment passed in the page's link, as TradeBridge Desk sends it:
- * ?destination=Nairobi&commodity=green_coffee&quantityKg=500&shipDate=2026-12-12
+ * ?destination=Nairobi&commodity=green_coffee&quantityKg=500&shipDate=2026-12-12&sellingTo=canada
  * It only fills the form. The core checks it like anything typed and refuses what it cannot check.
  */
 function fromLink(shipment: Shipment): Shipment {
@@ -30,6 +32,7 @@ function fromLink(shipment: Shipment): Shipment {
     ...shipment,
     ...(q.get("destination") && { destination: q.get("destination")!.split(",")[0]!.trim() }),
     ...(q.get("commodity") && { commodity: q.get("commodity")! }),
+    ...(q.get("sellingTo") && { sellingTo: q.get("sellingTo")! }),
     ...(Number.isFinite(kg) && kg > 0 && { quantityKg: kg }),
     ...(q.get("shipDate") && { shipDate: q.get("shipDate")! }),
   }
@@ -37,6 +40,7 @@ function fromLink(shipment: Shipment): Shipment {
 
 const args = (s: Shipment) => ({
   destination: s.destination,
+  sellingTo: s.sellingTo,
   commodity: s.commodity,
   quantityKg: s.quantityKg === "" ? Number.NaN : s.quantityKg,
   shipDate: s.shipDate || undefined,
@@ -70,7 +74,7 @@ export function useChecklist() {
       if (!parsed.success) return
       const { request } = parsed.data
       const answers = (a.answers && typeof a.answers === "object" ? a.answers : {}) as Shipment["answers"]
-      setShipment((current) => ({ ...current, destination: request.destination.split(",")[0]!, commodity: request.commodity, quantityKg: request.quantityKg, shipDate: request.shipDate?.date ?? current.shipDate, answers }))
+      setShipment((current) => ({ ...current, destination: request.destination.split(",")[0]!, sellingTo: core.SELL_TO.find((t) => t.country === request.sellingTo)?.id ?? "kenya", commodity: request.commodity, quantityKg: request.quantityKg, shipDate: request.shipDate?.date ?? current.shipDate, answers }))
       setAssistant(result)
       setAssistantRefusal(null)
     }

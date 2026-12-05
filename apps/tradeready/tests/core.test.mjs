@@ -149,3 +149,30 @@ test("the page never puts the visitor's answers in a link", async () => {
   const fromLink = hook.slice(hook.indexOf("function fromLink"), hook.indexOf("const args"));
   assert.ok(!/answers/.test(fromLink), "fromLink reads answers from the address.");
 });
+
+test("a buyer abroad adds labelled demo lines, never sourced ones, and sets the Kenya import lines aside", () => {
+  const lot = { destination: "Mombasa", commodity: "green_coffee", quantityKg: 6000 };
+  const kenya = assessReadiness(lot, NOW);
+  assert.equal(kenya.request.sellingTo, null);
+  assert.ok(kenya.items.every((i) => i.demo === false));
+
+  const germany = assessReadiness({ ...lot, sellingTo: " Germany " }, NOW);
+  assert.equal(germany.request.sellingTo, "Germany");
+  const demos = germany.items.filter((i) => i.demo);
+  assert.deepEqual(demos.map((i) => i.id), ["abroad_transit", "abroad_sea_freight", "abroad_origin", "eu_deforestation", "eu_lab_tests"]);
+  for (const i of demos) {
+    assert.equal(i.status, "source_check_needed");
+    assert.equal(i.sources.length, 0);
+    assert.match(i.caveats[0], /^Demo example/);
+  }
+  assert.equal(germany.items.find((i) => i.id === "kenya_plant_import_permit").status, "not_applicable");
+  assert.equal(germany.items.find((i) => i.id === "kenya_plant_import_permit").question, null);
+  assert.match(germany.method, /demo examples/);
+
+  for (const [to, id] of [["japan", "jp_import_notification"], ["uae", "uae_food_registration"], ["usa", "us_prior_notice"], ["canada", "ca_sfc_licence"]]) {
+    const ids = assessReadiness({ ...lot, sellingTo: to }, NOW).items.map((i) => i.id);
+    assert.ok(ids.includes(id), to);
+    assert.ok(!ids.includes("eu_deforestation"), to);
+  }
+  assert.equal(assessReadiness({ ...lot, sellingTo: "Mars" }, NOW).field, "sellingTo");
+});

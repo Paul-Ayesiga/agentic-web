@@ -78,7 +78,7 @@ function readinessView(r) {
       if (!isText(s?.agency, 200) || !isText(s.title, 200) || !isText(s.url, 400) || !s.url.startsWith("https://") || !isDate(s.checkedAt)) return null;
       sources.push({ agency: s.agency, title: s.title, url: s.url, checkedAt: s.checkedAt });
     }
-    items.push({ id: i.id, stage: i.stage, title: i.title, status: i.status, who: i.who, applicability: i.applicability, nextStep: isText(i.nextStep, 600) ? i.nextStep : null, sources });
+    items.push({ id: i.id, stage: i.stage, title: i.title, status: i.status, who: i.who, applicability: i.applicability, nextStep: isText(i.nextStep, 600) ? i.nextStep : null, sources, demo: i.demo === true });
   }
   return { notice: r.notice, version: r.catalogueVersion, computedAt: r.assessedAt, lot: { city: city(q.destination), commodity: q.commodity, kg: q.quantityKg, shipDate: q.shipDate?.date ?? null }, items, disclaimer: r.disclaimer.filter((d) => isText(d, 400)) };
 }

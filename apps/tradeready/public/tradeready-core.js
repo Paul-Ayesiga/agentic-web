@@ -310,13 +310,80 @@ export const ITEMS = [
   },
 ];
 
+// SELLING ABROAD: DEMO EXAMPLES. The lines below are not from the official catalogue above. They were written for the
+// demonstration from general trade knowledge, name schemes the visitor should ask about, and are always
+// "source_check_needed" with a demo label. They are never mixed with, or presented as, the sourced lines.
+export const SELL_TO = [
+  { id: "kenya", country: "Kenya" },
+  { id: "germany", country: "Germany", eu: true },
+  { id: "italy", country: "Italy", eu: true },
+  { id: "japan", country: "Japan" },
+  { id: "uae", country: "United Arab Emirates" },
+  { id: "usa", country: "United States" },
+  { id: "canada", country: "Canada" },
+];
+export const DEMO_CAVEAT = "Demo example: written for this demonstration, not checked against an official page. Ask the authority before you rely on it.";
+// Kenya-import lines a buyer abroad does not need when the coffee only passes through Kenya (a demo assumption).
+const KENYA_IMPORT_LINES = ["certificate_of_origin", "kenya_plant_import_permit", "kenya_coffee_licence", "kenya_standards"];
+
+const demo = (line) => ({ ...line, sources: [], fixedStatus: "source_check_needed", demo: true });
+export const DEMO_ITEMS = [
+  demo({ id: "abroad_transit", for: "abroad", stage: "Through Kenya", title: "Kenya transit entry and cargo seal", who: "Your clearing agent",
+    purpose: "Coffee that only passes through Kenya to a ship usually moves under a customs transit entry, with a transit bond and an electronic cargo-tracking seal, so it is not taxed as an import in Kenya.",
+    nextStep: "Ask your clearing agent to lodge the transit entry with the Kenya Revenue Authority." }),
+  demo({ id: "abroad_sea_freight", for: "abroad", stage: "Through Kenya", title: "Ship booking and bill of lading from Mombasa", who: "Your buyer or their freight forwarder",
+    purpose: "The bill of lading is the paper the buyer needs to collect the coffee abroad. Under FOB terms the buyer books the ship and you deliver to the port.",
+    nextStep: "Agree with the buyer who books the ship (FOB or CIF) before you sign the contract." }),
+  demo({ id: "abroad_origin", for: "abroad", stage: "Before it leaves", title: "Certificate of origin for outside the EAC, and the ICO certificate", who: "You or your customs agent",
+    purpose: "Outside the East African Community, the buyer's customs usually wants a general certificate of origin. Coffee exports also often travel with an International Coffee Organization (ICO) certificate of origin.",
+    nextStep: "Ask URA and the MAAIF Coffee Department which certificates they issue for a lot going to this country." }),
+  demo({ id: "eu_deforestation", for: "eu", stage: "Buyer's country", title: "EU deforestation rules (EUDR): farm locations", who: "Your EU buyer files it; you give the farm locations",
+    purpose: "Coffee sold into the EU needs a due diligence statement that it was not grown on land deforested after 2020, with the GPS location of each farm plot.",
+    nextStep: "Collect GPS points for the farms this coffee came from, and ask the buyer what format they need." }),
+  demo({ id: "eu_lab_tests", for: "eu", stage: "Buyer's country", title: "Lab test for ochratoxin A and pesticide residues", who: "You, with an accredited laboratory",
+    purpose: "The EU sets maximum limits for ochratoxin A (a mould toxin) and pesticide residues in coffee. Buyers often want a lab result before the coffee ships.",
+    nextStep: "Ask the buyer which tests they need, then send a sample to an accredited lab." }),
+  demo({ id: "jp_import_notification", for: "japan", stage: "Buyer's country", title: "Japan food import notification", who: "Your buyer in Japan (the importer)",
+    purpose: "Food brought into Japan is notified to a quarantine station under the Food Sanitation Act, and samples may be checked on arrival.",
+    nextStep: "Ask the buyer which papers they need from you for the notification." }),
+  demo({ id: "jp_residue_limits", for: "japan", stage: "Buyer's country", title: "Japan pesticide residue limits", who: "You, with an accredited laboratory",
+    purpose: "Japan checks imported food against its list of allowed pesticide residue limits. Coffee over a limit can be held at the port.",
+    nextStep: "Ask the buyer which residues to test for, and test a sample before it ships." }),
+  demo({ id: "uae_food_registration", for: "uae", stage: "Buyer's country", title: "UAE food import registration", who: "Your buyer in Dubai",
+    purpose: "Food imported into Dubai is registered with Dubai Municipality's food safety department before it is sold.",
+    nextStep: "Ask the buyer what product details and labels they need from you." }),
+  demo({ id: "uae_attestation", for: "uae", stage: "Buyer's country", title: "Attested invoice and certificate of origin", who: "You, guided by the buyer",
+    purpose: "UAE customs often asks for the commercial invoice and the certificate of origin to be attested.",
+    nextStep: "Ask the buyer which attestation they need, and where to get it in Uganda." }),
+  demo({ id: "us_fda_registration", for: "usa", stage: "Buyer's country", title: "FDA food facility registration", who: "You, for the warehouse that packs the coffee",
+    purpose: "Facilities that pack or store food for the United States register with the US Food and Drug Administration (FDA).",
+    nextStep: "Ask the buyer whether your warehouse needs to register, and who will do it." }),
+  demo({ id: "us_prior_notice", for: "usa", stage: "Buyer's country", title: "FDA prior notice of the shipment", who: "Your US buyer or their customs broker",
+    purpose: "The FDA is told about each food shipment before it arrives in the United States.",
+    nextStep: "Send the buyer the lot details and sailing date early, so they can file it." }),
+  demo({ id: "ca_sfc_licence", for: "canada", stage: "Buyer's country", title: "Safe Food for Canadians licence", who: "Your buyer in Canada",
+    purpose: "Food importers in Canada hold a Safe Food for Canadians licence from the Canadian Food Inspection Agency (CFIA).",
+    nextStep: "Ask the buyer to confirm their licence covers green coffee." }),
+  demo({ id: "ca_traceability", for: "canada", stage: "Buyer's country", title: "Traceability records for the buyer", who: "You and your buyer",
+    purpose: "Canadian rules ask importers to trace food one step back, so the buyer will want the lot's details, dates and where it came from.",
+    nextStep: "Keep the lot number, farm or washing station, and dates together, and send them with the invoice." }),
+];
+const demoFor = (to) => DEMO_ITEMS.filter((i) => i.for === "abroad" || i.for === to.id || (i.for === "eu" && to.eu));
+
+/** "Germany", "germany" and " GERMANY " name the same place; no value means a buyer in Kenya. */
+function findSellTo(text) {
+  if (text === undefined || text === null || text === "") return SELL_TO[0];
+  const key = String(text).trim().toLowerCase();
+  return SELL_TO.find((t) => t.id === key || t.country.toLowerCase() === key) ?? null;
+}
+
 const ORIGIN_SIMPLE = "Worth USD 2,000 or less: a Simplified Certificate of Origin, issued by customs at the border of exit and used for one consignment only. It does not exempt Kenyan VAT or excise.";
 const ORIGIN_FULL = "Worth more than USD 2,000: an EAC Certificate of Origin, applied for in URA's ASYCUDA World.";
 const ORIGIN_UNKNOWN = "If the lot is worth USD 2,000 or less, a Simplified Certificate of Origin from customs at the border; otherwise an EAC Certificate of Origin from URA. This site does not know the lot's value.";
 
 const DISCLAIMER = [
   "Guidance only: not legal advice, not a complete list of requirements, and not a customs clearance guarantee.",
-  `Every line links to the official page it rests on, read on ${CHECKED_AT}. Rules change: check each page, and ask the authority, before you rely on it.`,
+  `Every line links to the official page it rests on, read on ${CHECKED_AT}, except lines marked as demo examples. Rules change: check each page, and ask the authority, before you rely on it.`,
   '"Prepared" only repeats what you said. This site checks no documents.',
 ];
 
@@ -324,6 +391,7 @@ const CAPABILITIES = [
   "Build a checklist of documents and checks for moving a coffee lot from Kampala to Nairobi or Mombasa, each line linked to an official source",
   "Show the official sources it uses, with the date each was read",
   "Mark what is unknown or needs checking with the authority",
+  "For a buyer abroad (Germany, Italy, Japan, the United Arab Emirates, the United States or Canada), add clearly labelled demo example lines for transit through Kenya and the buyer's country",
 ];
 
 const CANNOT_DO = [
@@ -377,10 +445,15 @@ function sourceView(source) {
 }
 
 /** One checklist line for a lot and the visitor's answers, in the plan's ReadinessItem shape. */
-function itemView(item, { commodity, answers }) {
+function itemView(item, { commodity, answers, sellTo }) {
   const answer = item.question ? answers[item.id] ?? null : null;
   let status = item.fixedStatus ?? (answer === "yes" ? "prepared" : "user_input_needed");
   const caveats = [];
+  if (item.demo) caveats.push(DEMO_CAVEAT);
+  if (sellTo.id !== "kenya" && KENYA_IMPORT_LINES.includes(item.id)) {
+    status = "not_applicable";
+    caveats.push(`Demo assumption: the coffee only passes through Kenya on its way to ${sellTo.country}, so this Kenya import line is set aside. Check with the Kenya Revenue Authority.`);
+  }
   let applicability = item.purpose;
   if (item.id === "certificate_of_origin") {
     const value = answers.value_at_most_usd_2000;
@@ -388,7 +461,7 @@ function itemView(item, { commodity, answers }) {
   }
   if (commodity.id === "roasted_coffee" && item.sources.some((id) => sourceById.get(id).mentionsCoffee)) caveats.push(ROASTED_CAVEAT);
   if (status === "prepared") caveats.push("You said this is ready. This site has not checked it.");
-  if (item.sources.length === 0) caveats.push(`${NEEDS_VERIFICATION}: no official source in this catalogue.`);
+  if (item.sources.length === 0 && !item.demo) caveats.push(`${NEEDS_VERIFICATION}: no official source in this catalogue.`);
   else if (status === "source_check_needed" || status === "unknown") caveats.push(`${NEEDS_VERIFICATION}: the official sources found do not settle it.`);
   return {
     id: item.id,
@@ -398,9 +471,10 @@ function itemView(item, { commodity, answers }) {
     applicability,
     status,
     who: item.who,
-    question: item.question ?? null,
+    question: status === "not_applicable" ? null : item.question ?? null,
     answer,
-    nextStep: status === "prepared" ? null : item.nextStep,
+    nextStep: status === "prepared" || status === "not_applicable" ? null : item.nextStep,
+    demo: Boolean(item.demo),
     sources: item.sources.map((id) => sourceView(sourceById.get(id))),
     caveats,
   };
@@ -457,10 +531,13 @@ export function assessReadiness(input, now = new Date()) {
     if (days < 0 || days > MAX_DAYS_AHEAD) return refuse(`Ship date must be from today (${today}) up to ${MAX_DAYS_AHEAD} days ahead.`, "shipDate");
     shipDate = { ...dated(input.shipDate), daysFromToday: days };
   }
+  const sellTo = findSellTo(input.sellingTo);
+  if (!sellTo) return refuse(`Selling to must be one of: ${SELL_TO.map((t) => t.country).join(", ")}.`, "sellingTo");
   const checked = checkAnswers(input.answers);
   if (!checked.ok) return checked;
 
-  const items = ITEMS.map((item) => itemView(item, { commodity, answers: checked.answers }));
+  const lines = sellTo.id === "kenya" ? ITEMS : [...ITEMS, ...demoFor(sellTo)];
+  const items = lines.map((item) => itemView(item, { commodity, answers: checked.answers, sellTo }));
   const counts = Object.fromEntries(STATUSES.map((s) => [s, items.filter((i) => i.status === s).length]));
   return {
     ok: true,
@@ -475,8 +552,9 @@ export function assessReadiness(input, now = new Date()) {
       quantityKg: kg,
       bags: Math.round((kg / BAG_KG) * 10) / 10,
       shipDate,
+      sellingTo: sellTo.id === "kenya" ? null : sellTo.country,
     },
-    method: "A fixed checklist from a small catalogue of official Ugandan, Kenyan and EAC pages. Lines are not chosen or written by AI, and only your answers mark a line prepared.",
+    method: `A fixed checklist from a small catalogue of official Ugandan, Kenyan and EAC pages. Lines are not chosen or written by AI, and only your answers mark a line prepared.${sellTo.id === "kenya" ? "" : ` The lines for selling to ${sellTo.country} are demo examples, not from that catalogue.`}`,
     summary: counts,
     items,
     disclaimer: DISCLAIMER,
