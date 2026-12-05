@@ -14,7 +14,8 @@
     "test": "pnpm build && node --test \"tests/*.test.mjs\"",
     "serve": "node ../../skills/agentify-website/scripts/serve_site.mjs dist --port 8082 --open-as localhost",
     "check:partner": "node ../../skills/agentify-website/scripts/check_partner.mjs http://localhost:8082/tradebridge_logistics --origin http://127.0.0.1:8080",
-    "lint": "eslint"
+    "lint": "eslint",
+    "deploy": "pnpm test && wrangler pages deploy"
   },
   "devDependencies": {
     "@eslint/js": "^10",
@@ -30,7 +31,8 @@
     "tailwindcss": "^4",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8",
-    "vite": "^8"
+    "vite": "^8",
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
     "@tradebridge/ui": "workspace:*",
