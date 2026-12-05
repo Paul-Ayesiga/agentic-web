@@ -15,7 +15,7 @@
     "serve": "node ../../skills/agentify-website/scripts/serve_site.mjs dist --port 8082 --open-as localhost",
     "check:partner": "node ../../skills/agentify-website/scripts/check_partner.mjs http://localhost:8082/tradebridge_logistics --origin http://127.0.0.1:8080",
     "lint": "eslint",
-    "deploy": "pnpm test && wrangler pages deploy"
+    "cf:deploy": "pnpm test && wrangler deploy"
   },
   "devDependencies": {
     "@eslint/js": "^10",

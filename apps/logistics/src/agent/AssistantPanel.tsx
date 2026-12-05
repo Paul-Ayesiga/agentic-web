@@ -5,6 +5,7 @@ import { Button } from "@tradebridge/ui/components/button"
 import { cn } from "@tradebridge/ui/lib/utils"
 
 import { AgentMount } from "./AgentMount"
+import { StarterSuggestions } from "./StarterSuggestions"
 
 export const ASSISTANT_ID = "assistant"
 
@@ -48,9 +49,7 @@ export function AssistantPanel({ open, onClose }: { open: boolean; onClose: () =
           <XIcon />
         </Button>
       </div>
-      <p className="rounded-lg bg-muted px-4 py-3 text-sm">
-        Try: <span className="italic">“I want to send 20 bags of green coffee to Nairobi next Monday.”</span>
-      </p>
+      <StarterSuggestions />
       <p className="text-xs text-muted-foreground">
         Your messages go to the AI provider you choose in AI model settings. The assistant can't book transport, take payments or clear customs.
       </p>

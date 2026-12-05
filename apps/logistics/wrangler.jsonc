@@ -1,7 +1,8 @@
-// Cloudflare Pages: a static site. _headers in public/ sets CORS on the agent files and the sandbox worker's CSP.
+// Cloudflare Workers static assets (Pages is now part of Workers). dist/_headers sets CORS on the agent files and the
+// sandbox worker's CSP. There is no Worker script: every request is a static file.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tradebridge-logistics",
-  "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-12-01"
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" }
 }
