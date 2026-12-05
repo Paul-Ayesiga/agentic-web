@@ -35,6 +35,9 @@ function bootRuntime(siteBase: string): Promise<Booted> {
   return booting
 }
 
+/** The booted runtime, once useAgentRuntime has started it. */
+export const bootedRuntime = () => booting
+
 /** Put focus back in the chat input when the consent card left it on the page body. */
 function keepFocusInChat() {
   if (document.activeElement === document.body || document.activeElement === null) {

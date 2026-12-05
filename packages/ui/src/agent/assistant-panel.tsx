@@ -4,6 +4,7 @@ import { lazy, memo, Suspense, useEffect, useId, useRef, useState, type ReactNod
 import { Button } from "../components/button"
 import { cn } from "../lib/utils"
 import { useAgentRuntime, type Booted } from "./agent-runtime"
+import { useLiveAnswer } from "./live-answer"
 import { askAssistant, newChat, useRuntimeChat, type ChatSnapshot } from "./runtime-chat"
 import { ThemeSwitch } from "./theme-switch"
 
@@ -133,6 +134,7 @@ export function AssistantPanel({
 }) {
   const [view, setView] = useState<"chat" | "settings">("chat")
   const runtime = useAgentRuntime(siteBase, onBoot)
+  useLiveAnswer(runtime === "ready")
   const chat = useRuntimeChat()
   const headingRef = useRef<HTMLHeadingElement>(null)
 

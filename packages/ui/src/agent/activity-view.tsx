@@ -45,7 +45,7 @@ const seconds = (ms?: number) => (ms === undefined ? "" : ms < 1000 ? `${formatN
 function SiteChip({ host, names }: { host?: string; names: Record<string, string> }) {
   if (!host) return null
   return (
-    <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+    <span className="inline-flex max-w-full items-center gap-1 self-start rounded-md bg-muted px-2 py-0.5 text-xs text-muted-foreground">
       <GlobeIcon aria-hidden className="size-3 shrink-0" />
       <span className="truncate">{names[host] ? `${names[host]} · ${host}` : host}</span>
     </span>
@@ -87,7 +87,15 @@ function StepRow({ step, names, extra }: { step: Step; names: Record<string, str
         <SiteChip host={step.site} names={names} />
         {step.detail && <p className={cn("text-sm text-muted-foreground", (step.kind === "partner" || step.kind === "consent") && "rounded-md border-l-2 border-primary/40 bg-muted px-3 py-2 text-foreground")}>{step.detail}</p>}
         <Args args={step.args} />
-        {step.preview && step.kind !== "agent" && (
+        {step.answer !== undefined && (
+          <div className="mt-1 flex flex-col gap-1">
+            <p className="text-xs font-medium text-muted-foreground">Their answer</p>
+            {step.answer
+              ? <p className="rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{step.answer}</p>
+              : <p className="text-sm text-destructive">No text came back, so the assistant had nothing to pass on.</p>}
+          </div>
+        )}
+        {step.preview && step.kind !== "agent" && step.answer === undefined && (
           <details className="text-xs text-muted-foreground">
             <summary className="cursor-pointer">What came back (first characters)</summary>
             <p className="mt-1 font-mono break-words">{step.preview}</p>

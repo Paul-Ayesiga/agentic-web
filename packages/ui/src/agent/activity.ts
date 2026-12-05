@@ -23,6 +23,8 @@ export type Step = {
   status: StepStatus
   /** First characters of the result, as the runtime keeps them. */
   preview?: string
+  /** For a partner step: the start of the text the partner's assistant answered ("" when it sent none). */
+  answer?: string
   ms?: number
 }
 
@@ -117,6 +119,11 @@ export class ActivityLog {
     this.steps.set(id, { turn: hit.turn, step: next })
   }
 
+  private possessive = (host?: string) => {
+    const name = this.siteName(host)
+    return name.endsWith("s") ? `${name}'` : `${name}'s`
+  }
+
   private siteName = (host?: string) => (host && this.names.sites[host]) || host || "another site"
 
   private onTrace(ev: TraceEvent) {
@@ -148,8 +155,9 @@ export class ActivityLog {
     if (ev.phase === "end" && ev.id && this.steps.has(ev.id)) {
       const preview = ev.resultPreview ?? ""
       const declined = /^The user declined/.test(preview)
-      const failed = ev.status === "error" || /^(Error from|Skipped)/.test(preview) || /"ok":\s*false/.test(preview)
-      this.update(ev.id, { status: declined ? "declined" : failed ? "error" : "done", ms: ev.durationMs, preview: preview || undefined })
+      const answer = this.steps.get(ev.id)?.step.kind === "partner" ? partnerAnswer(preview) : undefined
+      const failed = ev.status === "error" || /^(Error from|Skipped)/.test(preview) || /"ok":\s*false/.test(preview) || answer === ""
+      this.update(ev.id, { status: declined ? "declined" : failed ? "error" : "done", ms: ev.durationMs, preview: preview || undefined, answer })
       return this.changed()
     }
     if (ev.phase === "note" && ev.kind === "composition_limit") {
@@ -177,10 +185,10 @@ export class ActivityLog {
       return { id, kind: "action", title: `Used ${ev.tool}`, site, args, status: "running" }
     }
     if (ev.kind === "remote_fetch") {
-      return { id, kind: "fetch", title: `Loaded ${this.siteName(ev.peerOrigin)}'s public agent files`, detail: "Its manifest, network and action bridge: public files, no visitor data.", site: ev.peerOrigin, status: "running" }
+      return { id, kind: "fetch", title: `Loaded ${this.possessive(ev.peerOrigin)} public agent files`, detail: "Its manifest, network and action bridge: public files, no visitor data.", site: ev.peerOrigin, status: "running" }
     }
     if (ev.kind === "remote_call") {
-      return { id, kind: "remote", title: `Ran ${this.siteName(ev.peerOrigin)}'s agent network in this browser`, detail: "On your AI key, with only the actions that site shares with this one.", site: ev.peerOrigin, status: "running" }
+      return { id, kind: "remote", title: `Ran ${this.possessive(ev.peerOrigin)} agent network in this browser`, detail: "On your AI key, with only the actions that site shares with this one.", site: ev.peerOrigin, status: "running" }
     }
     return null
   }
@@ -194,7 +202,6 @@ export class ActivityLog {
         id: `consent-${detail.id}`,
         kind: "consent",
         title: `Asked you before contacting ${label}`,
-        detail: detail.info.requestText,
         site: detail.info.peerOrigin,
         status: "waiting",
       }
@@ -208,6 +215,23 @@ export class ActivityLog {
       this.update(step.id, { status, title })
     }
     this.changed()
+  }
+}
+
+/**
+ * The start of a partner's text answer from the runtime's 240-character preview of {"cruse":1,"text":"…",…}.
+ * "" when the partner sent no text; undefined when the preview is something else, such as an error.
+ */
+export function partnerAnswer(preview: string): string | undefined {
+  if (!preview.startsWith("{")) return undefined
+  const match = /"text":"((?:[^"\\]|\\.)*)/.exec(preview)
+  if (!match) return /"text":(null|"")/.test(preview) ? "" : undefined
+  // The preview may cut an escape in half; drop a trailing lone backslash before decoding.
+  const raw = match[1].replace(/\\$/, "")
+  try {
+    return JSON.parse(`"${raw}"`) as string
+  } catch {
+    return raw
   }
 }
 

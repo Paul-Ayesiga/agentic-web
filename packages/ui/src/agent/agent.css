@@ -51,12 +51,29 @@
 #agent-app .ns-turn-status { padding: 0 16px; }
 #agent-app .ns-action-status { color: var(--muted-foreground); }
 
-/* Consent: a quiet notice in the conversation, not a card. */
-#agent-app .ns-consent { max-width: 100%; border: 0; border-left: 3px solid var(--warning); border-radius: 12px; background: var(--warning-soft); color: var(--foreground); padding: 12px 14px; }
+/* Consent: a clear question in the conversation. What would be sent stands out; Allow is the one main button. */
+#agent-app .ns-consent { max-width: 100%; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--card-foreground); padding: 14px 16px; }
 #agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
-#agent-app .ns-consent-actions { flex-wrap: wrap; margin-top: 8px; }
-#agent-app .ns-consent-actions button { white-space: nowrap; min-height: 36px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); }
-#agent-app .ns-consent-actions button.ghost { background: transparent; color: var(--foreground); border: 1px solid var(--input); }
+#agent-app .ns-consent-title { font-size: 15px; font-weight: 500; margin: 0; }
+#agent-app .ns-consent-title b { font-weight: 700; }
+#agent-app .ns-consent-sub { margin: 2px 0 0; font-family: inherit; font-size: 12px; color: var(--muted-foreground); overflow-wrap: anywhere; }
+#agent-app .ns-consent-req { margin: 10px 0 0; padding: 10px 12px; border-left: 2px solid var(--primary); border-radius: 8px; background: var(--muted); color: var(--foreground); font-size: 14px; font-style: normal; line-height: 1.5; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#agent-app .ns-consent-actions button { white-space: nowrap; min-height: 36px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-size: 14px; font-weight: 500; }
+#agent-app .ns-consent-actions button[data-d="always"] { background: transparent; color: var(--foreground); border-color: var(--input); }
+#agent-app .ns-consent-actions button.ghost { background: transparent; color: var(--muted-foreground); border-color: transparent; }
+#agent-app .ns-consent-actions button.ghost:hover { color: var(--foreground); background: var(--muted); }
+#agent-app .ns-consent-done { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--success-foreground); }
+
+/* The runtime lists this site's read actions above the chat: detail a visitor does not need there. */
+#agent-app .ns-chat > .ns-action-status { display: none; }
+
+/* The answer as it streams (live-answer.ts), with a caret; the runtime's status line steps aside meanwhile. */
+#agent-app .tb-stream { white-space: pre-wrap; }
+#agent-app .tb-stream::after { content: ""; display: inline-block; width: 2px; height: 1.1em; margin-left: 2px; vertical-align: text-bottom; background: var(--primary); animation: tb-caret 1s steps(1) infinite; }
+#agent-app #ns-msgs:has(> .tb-stream) > .ns-turn-status { display: none; }
+@keyframes tb-caret { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #agent-app .tb-stream::after { animation: none; } }
 
 /* The runtime's in-chat forms and tables: flat, on the page colours. */
 #agent-app .ns-widget { max-width: 100%; border: 1px solid var(--border); border-top-width: 1px; border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: none; }
