@@ -76,3 +76,17 @@ test("_headers sets CORS on the public artifacts only, and the sandbox worker CS
   assert.deepEqual(rules.get("/runtime/sandbox-worker.js"),
     ["Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"]);
 });
+
+test("the built page carries a strict Content-Security-Policy and no inline script", async () => {
+  const html = await readFile(new URL("dist/index.html", app), "utf8");
+  const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1];
+  assert.ok(policy, "dist/index.html has no Content-Security-Policy.");
+  const directives = Object.fromEntries(policy.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
+  assert.deepEqual(directives["script-src"], ["'self'"]);
+  assert.deepEqual(directives["object-src"], ["'none'"]);
+  assert.deepEqual(directives["require-trusted-types-for"], ["'script'"]);
+  const { allowed_peers: peers } = JSON.parse(await readFile(new URL("public/agent-manifest.json", app), "utf8"));
+  assert.deepEqual(directives["frame-src"], ["'self'", ...peers]);
+  assert.ok(!policy.includes("*.") && !directives["frame-src"].includes("*"), "The policy has a wildcard host.");
+  for (const script of html.match(/<script\b[^>]*>/g) ?? []) assert.match(script, /\bsrc="/, `Inline script: ${script}`);
+});

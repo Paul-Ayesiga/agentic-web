@@ -104,11 +104,11 @@ function RfqEditor({ rfq }: { rfq: Extract<Rfq, { buyerId: string }> }) {
     <div className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Subject
-        <Input value={rfq.subject} onChange={(e) => save({ subject: e.target.value, reviewed: false })} />
+        <Input name="rfq-subject" value={rfq.subject} onChange={(e) => save({ subject: e.target.value, reviewed: false })} />
       </label>
       <label className="flex flex-col gap-1.5 text-sm font-medium">
         Message
-        <Textarea value={rfq.body} rows={12} onChange={(e) => save({ body: e.target.value, reviewed: false })} />
+        <Textarea name="rfq-body" value={rfq.body} rows={12} onChange={(e) => save({ body: e.target.value, reviewed: false })} />
       </label>
       <label className="flex items-start gap-2 text-sm">
         <Checkbox checked={rfq.state === "reviewed"} onCheckedChange={(reviewed) => save({ reviewed })} className="mt-0.5" />

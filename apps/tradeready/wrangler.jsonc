@@ -1,8 +1,9 @@
 // Cloudflare Workers static assets (Pages is now part of Workers). dist/_headers sets CORS on the agent files and the
-// sandbox worker's CSP. There is no Worker script: every request is a static file.
+// sandbox worker's CSP. The only Worker code redirects plain http to https (packages/ui/build/https-only.js).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tradebridge-tradeready",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist" }
+  "main": "../../packages/ui/build/https-only.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true }
 }

@@ -28,7 +28,7 @@ function Question({ n, id, title, hint, children }: { n: number; id: string; tit
       <div className="flex items-start gap-3">
         <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground">{n}</span>
         <div className="flex min-w-0 flex-col gap-1 pt-1">
-          <h3 id={id} className="text-lg font-semibold">{title}</h3>
+          <h2 id={id} className="text-lg font-semibold">{title}</h2>
           {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
         </div>
       </div>

@@ -228,3 +228,43 @@ async function runnerContext(steps, extra) {
   };
   return { ctx, model, notes: () => seen };
 }
+
+test("a partner network that breaks the schema is rejected before any model runs", async (t) => {
+  const net = network({ overrides: { "tradebridge_logistics.network.json": JSON.stringify({ tools: [{ name: "x", instructions: 7 }] }) } });
+  t.after(net.restore);
+  await assert.rejects(policyEngine().resolveRemote(PARTNER, [], null, deskManifest));
+  assert.equal(net.traffic.filter((r) => r.url.startsWith(`${ROUTER}/`)).length, 0);
+  assert.deepEqual(net.partnerCalls(), []);
+});
+
+test("website action inputs are checked against their schema: a bad call runs nothing and the model is told why", async () => {
+  const { ctx, model } = await runnerContext([
+    { tool: "website_validate_trade_brief", arguments: { ...exampleBrief(), quantityKg: "lots" } },
+    { tool: "website_validate_trade_brief", arguments: { ...exampleBrief(), sendTo: "buyer@example.com" } },
+    { text: "I could not check that brief." },
+  ]);
+  // Count the action's real runs: the registry's execute, wrapped.
+  let ran = 0;
+  const entry = ctx.actions.entries.get([...ctx.actions.entries.keys()].find((k) => k.endsWith("validate_trade_brief")));
+  const execute = entry.execute;
+  entry.execute = (...args) => { ran += 1; return execute(...args); };
+  await runAgent(ctx, ctx.frontMan, "Check my brief.", null, []);
+  const replies = model.calls[2].messages.filter((m) => m.role === "tool").map((m) => m.content);
+  assert.equal(replies.length, 2);
+  assert.match(replies[0], /^Error from tool 'website_validate_trade_brief': Invalid arguments\.quantityKg/);
+  assert.match(replies[1], /^Error from tool 'website_validate_trade_brief': Unexpected arguments\.sendTo/);
+  for (const reply of replies) assert.ok(!/"ok":\s*true/.test(reply), "A bad call was reported as a success.");
+  assert.equal(ran, 0);
+});
+
+test("an invalid CRUSE presentation is refused, and the readable answer still reaches the visitor", async () => {
+  const { ctx, model } = await runnerContext([
+    { tool: "render_cruse", arguments: { presentation: { version: 1, components: [{ id: "x", kind: "script", code: "alert(1)" }] } } },
+    { text: "Your brief is ready: 500 kg to Nairobi." },
+  ], { presentationOutput: {} });
+  const answer = await runAgent(ctx, ctx.frontMan, "Is my brief ready?", null, []);
+  const issue = model.calls[1].messages.find((m) => m.role === "tool").content;
+  assert.match(issue, /Error/i);
+  assert.equal(ctx.presentationOutput.presentation, undefined);
+  assert.match(JSON.stringify(answer), /Your brief is ready: 500 kg to Nairobi\./);
+});

@@ -76,3 +76,34 @@ test("_headers sets CORS on the public artifacts only, and the sandbox worker CS
   assert.deepEqual(rules.get("/runtime/sandbox-worker.js"),
     ["Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'"]);
 });
+
+test("the built page carries a strict Content-Security-Policy and no inline script", async () => {
+  const html = await readFile(new URL("dist/index.html", app), "utf8");
+  const policy = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1];
+  assert.ok(policy, "dist/index.html has no Content-Security-Policy.");
+  const directives = Object.fromEntries(policy.split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1)]));
+  assert.deepEqual(directives["script-src"], ["'self'"]);
+  assert.deepEqual(directives["object-src"], ["'none'"]);
+  assert.deepEqual(directives["require-trusted-types-for"], ["'script'"]);
+  const { allowed_peers: peers } = JSON.parse(await readFile(new URL("public/agent-manifest.json", app), "utf8"));
+  assert.deepEqual(directives["frame-src"], ["'self'", ...peers]);
+  assert.ok(!policy.includes("*.") && !directives["frame-src"].includes("*"), "The policy has a wildcard host.");
+  for (const script of html.match(/<script\b[^>]*>/g) ?? []) assert.match(script, /\bsrc="/, `Inline script: ${script}`);
+});
+
+test("the Worker in front of every site redirects plain http to https and serves everything else unchanged", async () => {
+  const { default: worker } = await import("../../../packages/ui/build/https-only.js");
+  const served = [];
+  const env = { ASSETS: { fetch: (request) => { served.push(request.url); return new Response("file"); } } };
+  const redirect = worker.fetch(new Request("http://tradebridge-desk.tradebridge-logistics.workers.dev/a?b=1"), env);
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get("location"), "https://tradebridge-desk.tradebridge-logistics.workers.dev/a?b=1");
+  assert.equal(await worker.fetch(new Request("https://tradebridge-desk.tradebridge-logistics.workers.dev/"), env).text(), "file");
+  assert.equal(await worker.fetch(new Request("http://localhost:8787/"), env).text(), "file");
+  assert.deepEqual(served, ["https://tradebridge-desk.tradebridge-logistics.workers.dev/", "http://localhost:8787/"]);
+  for (const app of ["desk", "logistics", "buyer", "tradeready"]) {
+    const config = await readFile(new URL(`../../${app}/wrangler.jsonc`, import.meta.url), "utf8");
+    assert.match(config, /"main": "\.\.\/\.\.\/packages\/ui\/build\/https-only\.js"/, `${app} has no https redirect.`);
+    assert.match(config, /"run_worker_first": true/, `${app} serves files before the redirect.`);
+  }
+});

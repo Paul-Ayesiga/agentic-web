@@ -100,6 +100,18 @@ The **Dossier** tab brings together, for the brief on the page:
 
 **Export PDF** uses the browser's print dialog ("Save as PDF"). Only the dossier prints, with the demo notice and page numbers on every page (`src/index.css`). Partner results and RFQ edits stay in this browser (localStorage); **Clear results** forgets them.
 
+## Security on every site
+
+All four sites share these protections:
+
+- **A Content-Security-Policy on the page,** as a `<meta>` tag that `packages/ui/build/csp.mjs` adds at build time, so it holds on any host. Scripts come only from the site itself, and Trusted Types are required (the runtime's `agentify-website` policy). Frames are limited to the site and the partner origins in `allowed_peers`. `connect-src` allows any https host, because the visitor picks their own AI router.
+- **https only.** A few lines of Worker code (`packages/ui/build/https-only.js`) redirect plain http to https. Every other request is the static file, with the `_headers` CORS and sandbox-worker policy as before.
+- **CORS only on the public agent files,** never on the page.
+- `tests/conformance.test.mjs` also checks these failures:
+  - a partner network that breaks the schema is rejected before any model runs;
+  - website action inputs with a wrong type or an extra field run nothing, and the model is told why;
+  - an invalid CRUSE presentation is refused, and the plain answer still arrives.
+
 ## Differences from the plan, so far
 
 - **A full-page chat with a workspace instead of a navigation shell.** The plan suggests a React shell with navigation. The Desk puts the conversation first and the brief, partners and trace in one tabbed workspace.
