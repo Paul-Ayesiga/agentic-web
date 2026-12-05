@@ -48,18 +48,34 @@ export const PARTNERS = [
     network: "https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics",
     tool: "tradebridge_logistics",
     offers: "Illustrative delivery estimates from Kampala to Nairobi and Mombasa, from synthetic demo tariffs",
+    ask: "Get delivery prices",
+    question: "Get delivery prices for my trade brief.",
+  },
+  {
+    id: "buyers",
+    name: "TradeBridge Buyer Exchange",
+    site: "https://tradebridge-buyers.tradebridge-logistics.workers.dev/",
+    network: "https://tradebridge-buyers.tradebridge-logistics.workers.dev/buyer_exchange",
+    tool: "buyer_exchange",
+    offers: "Fictional sample buyers in Nairobi and Mombasa matched to the lot, with a request for quotation drafted for review and never sent",
+    ask: "Find buyers",
+    question: "Find buyers for my trade brief and draft an RFQ for the best match.",
   },
 ];
 export const LOGISTICS = PARTNERS[0];
+export const BUYERS = PARTNERS[1];
+/** What the visitor asks to hear from every partner at once. */
+export const ASK_ALL = "Ask every partner site about my trade brief: delivery prices and buyers.";
 
 const CAPABILITIES = [
   "Keep one trade brief: where the coffee goes, what it is, how much, when it leaves and any extra care",
   "Check the brief and say what is missing or out of range",
   "Ask TradeBridge Logistics, a partner site, for illustrative delivery prices for the brief, after you agree",
+  "Ask TradeBridge Buyer Exchange, a partner site, for fictional sample buyers that match the brief and a draft request for quotation, after you agree",
 ];
 
 const CANNOT_DO = [
-  "Find or contact buyers, or send requests for quotes",
+  "Contact buyers or send requests for quotes (TradeBridge Buyer Exchange's buyers are fictional, and its RFQs are drafts only)",
   "Take or make payments",
   "Book transport or clear customs (TradeBridge Logistics only gives illustrative estimates)",
   "Give legal or customs advice",
@@ -90,6 +106,14 @@ const list = (items) => (items.length < 2 ? items.join("") : `${items.slice(0, -
 /** The plan's demonstration shipment: 500 kg of green coffee from Kampala to Nairobi, a week from today. */
 export function exampleBrief(now = new Date()) {
   return { destination: "nairobi", commodity: "green_coffee", quantityKg: 500, shipDate: addDays(todayIso(now), 7), handling: ["moisture_protection"], declaredValueMinor: 225000 };
+}
+
+/** Buyer Exchange's page with this lot filled in, and the buyer an RFQ was drafted to, if any. */
+export function buyersLink({ city, commodity, quantityKg, shipDate, handling, buyerId = "" }) {
+  const q = new URLSearchParams({ destination: city, commodity, quantityKg: String(quantityKg), shipDate });
+  if (handling?.length) q.set("handling", handling.join(","));
+  if (buyerId) q.set("buyerId", buyerId);
+  return `${BUYERS.site}?${q}`;
 }
 
 /** The partner page's link with this shipment filled in, so the visitor sees the full estimate there. */
@@ -157,8 +181,10 @@ export function validateBrief(input, now = new Date()) {
     // What each partner may see: no business name, buyer or value (linking.md: keep it under 140 characters).
     partnerRequests: {
       [LOGISTICS.tool]: `Estimate delivery: ${quantityKg} kg ${commodity.short}, Kampala to ${destination.city}, leaving ${input.shipDate}${extras}.`,
+      [BUYERS.tool]: `Find demo buyers: ${quantityKg} kg ${commodity.short} delivered to ${destination.city}, leaving ${input.shipDate}. Draft an RFQ for the best match.`,
     },
     estimateLink: estimateLink({ city: destination.city, commodity: commodity.id, weightKg: quantityKg, shipDate: input.shipDate, handling: handling.map((h) => h.id) }),
+    buyersLink: buyersLink({ city: destination.city, commodity: commodity.id, quantityKg, shipDate: input.shipDate, handling: handling.map((h) => h.id) }),
   };
 }
 

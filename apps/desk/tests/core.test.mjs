@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  addDays, BUSINESS, currentDraft, exampleBrief, getDeskProfile, getTradeBrief, LOGISTICS, MAX_DAYS_AHEAD, MAX_KG, PARTNERS, saveDraft, todayIso, validateBrief,
+  addDays, BUSINESS, BUYERS, currentDraft, exampleBrief, getDeskProfile, getTradeBrief, LOGISTICS, MAX_DAYS_AHEAD, MAX_KG, PARTNERS, saveDraft, todayIso, validateBrief,
 } from "../public/desk-core.js";
 
 const NOW = new Date("2026-12-05T09:00:00Z");
@@ -18,7 +18,11 @@ test("the example brief is the plan's demo shipment, and its partner request is 
   const request = checked.partnerRequests[LOGISTICS.tool];
   assert.equal(request, "Estimate delivery: 500 kg green coffee, Kampala to Nairobi, leaving 2026-12-12, with moisture protection.");
   assert.ok(request.length < 140);
-  for (const secret of [BUSINESS.name, "Nile", "2250", "2,250", "USD", "$"]) assert.ok(!request.includes(secret), `The request carries "${secret}".`);
+  assert.equal(checked.partnerRequests[BUYERS.tool], "Find demo buyers: 500 kg green coffee delivered to Nairobi, leaving 2026-12-12. Draft an RFQ for the best match.");
+  assert.deepEqual(Object.keys(checked.partnerRequests), PARTNERS.map((p) => p.tool));
+  for (const line of Object.values(checked.partnerRequests)) {
+    for (const secret of [BUSINESS.name, "Nile", "2250", "2,250", "USD", "$"]) assert.ok(!line.includes(secret), `A request carries "${secret}".`);
+  }
 });
 
 test("every partner request stays under 140 characters, at the largest brief", () => {
@@ -98,5 +102,10 @@ test("the profile lists every partner, and the estimate link opens the partner's
   assert.equal(url.origin + "/", LOGISTICS.site);
   assert.deepEqual(Object.fromEntries(url.searchParams), {
     destination: "Nairobi", commodity: "roasted_coffee", weightKg: "300", shipDate: "2026-12-12", handling: "moisture_protection,temperature_log",
+  });
+  const buyers = new URL(ok({ quantityKg: 800, destination: "mombasa" }).buyersLink);
+  assert.equal(buyers.origin + "/", BUYERS.site);
+  assert.deepEqual(Object.fromEntries(buyers.searchParams), {
+    destination: "Mombasa", commodity: "green_coffee", quantityKg: "800", shipDate: "2026-12-12", handling: "moisture_protection",
   });
 });

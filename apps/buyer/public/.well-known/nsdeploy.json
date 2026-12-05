@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "buyer_exchange",
+      "front_man": "buyer_matcher",
+      "aliases": [
+        "buyer_exchange",
+        "buyer_matcher"
+      ],
+      "url": "buyer_exchange"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

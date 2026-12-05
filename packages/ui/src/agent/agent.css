@@ -207,3 +207,57 @@ body > dialog button { margin-right: 8px; }
 #agent-app .ns-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
 #agent-app .ns-chart-key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
 #agent-app .ns-chart-data summary { cursor: pointer; font-size: 13px; color: var(--muted-foreground); }
+
+/* ---- Full-page chat (assistant-page.tsx) ----
+   The conversation in a centred column and the message box floating under it. Before the first message the box sits
+   in the middle of the page, under the hero, as a pill; with focus or text it stretches wider and taller. While the
+   agents work, its ring turns. Only CSS on the runtime's own elements: the runtime is unchanged. */
+@property --tb-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes tb-turn { to { --tb-angle: 360deg; } }
+@keyframes tb-rise { from { opacity: 0; transform: translateY(12px); } }
+
+#agent-app.tb-page .tb-stage { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+#agent-app.tb-page[data-started="false"] .tb-stage { justify-content: center; gap: 28px; padding: 32px 0 8vh; overflow-y: auto; }
+#agent-app.tb-page[data-started="false"] .tb-chat-slot { flex: 0 0 auto; }
+#agent-app.tb-page .tb-hero, #agent-app.tb-page .tb-chips { animation: tb-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#agent-app.tb-page .tb-chips { animation-delay: 0.08s; }
+#agent-app.tb-page .ns-chat { max-width: none; }
+
+/* Messages: a 48rem column in the middle, fading out above the message box. */
+#agent-app.tb-page[data-started="true"] .ns-msgs {
+  padding: 28px max(16px, calc((100% - 48rem) / 2)) 24px; gap: 20px;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+#agent-app.tb-page .ns-msg.user { max-width: min(80%, 36rem); }
+#agent-app.tb-page .ns-turn-status { margin: 0 auto 8px; width: min(100% - 32px, 48rem); max-width: none; padding: 0 4px; }
+
+/* The message box: a floating pill that stretches. */
+#agent-app.tb-page .ns-inputbar {
+  width: min(100% - 32px, 34rem); min-height: 56px; margin: 0 auto 12px; padding: 8px 8px 8px 22px;
+  border: 1.5px solid transparent; border-radius: 9999px;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(var(--input), var(--input)) border-box;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 12px 32px -8px rgb(0 0 0 / 0.18);
+  transition: width 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), min-height 0.35s ease, padding 0.35s ease, box-shadow 0.35s ease;
+}
+#agent-app.tb-page .ns-inputbar:focus-within,
+#agent-app.tb-page .ns-inputbar:has(.ns-input:not(:placeholder-shown)),
+#agent-app.tb-page .ns-inputbar[data-turn-active="true"] {
+  width: min(100% - 32px, 48rem); min-height: 68px; padding-left: 26px;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--tb-angle), var(--primary), var(--chart-4, #be185d), var(--chart-2, #b45309), var(--primary)) border-box;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent), 0 18px 48px -12px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+#agent-app.tb-page .ns-inputbar[data-turn-active="true"] { animation: tb-turn 2.4s linear infinite; }
+#agent-app.tb-page .ns-inputbar input.ns-input { font-size: 16px; }
+#agent-app.tb-page #ns-send { width: 44px; height: 44px; transition: transform 0.2s ease; }
+#agent-app.tb-page #ns-send:not(:disabled):hover { transform: scale(1.06); }
+/* The panel's own notice line sits under the box; the runtime's composer hint is not needed. */
+#agent-app.tb-page[data-started="false"] .ns-turn-status { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  #agent-app.tb-page .ns-inputbar, #agent-app.tb-page #ns-send { transition: none; }
+  #agent-app.tb-page .ns-inputbar[data-turn-active="true"], #agent-app.tb-page .tb-hero, #agent-app.tb-page .tb-chips { animation: none; }
+}

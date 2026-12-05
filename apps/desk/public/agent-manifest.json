@@ -5,15 +5,15 @@
       "name": "tradebridge_desk",
       "front_man": "tradebridge_coordinator",
       "hocon": "./tradebridge_desk.network.json",
-      "description": "Plan a fictional coffee co-operative's shipment from Kampala: keep a checked trade brief and, with your consent, ask partner sites such as TradeBridge Logistics for illustrative delivery prices.",
+      "description": "Plan a fictional coffee co-operative's shipment from Kampala: keep a checked trade brief and, with your consent, ask partner sites for illustrative delivery prices and fictional sample buyers with a draft request for quotation.",
       "tags": [
         "agentified-website"
       ],
       "sample_queries": [
-        "Get delivery prices for my trade brief.",
+        "Ask every partner site about my trade brief: delivery prices and buyers.",
         "I want to send 800 kg of green coffee to Mombasa next Friday, kept dry.",
         "Is my trade brief ready, and what would go to the partner sites?",
-        "Can you book the truck and find me a buyer in Nairobi?"
+        "Can you book the truck and send the RFQ to the buyer?"
       ]
     }
   ],
@@ -23,7 +23,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://tradebridge-logistics.tradebridge-logistics.workers.dev"
+    "https://tradebridge-logistics.tradebridge-logistics.workers.dev",
+    "https://tradebridge-buyers.tradebridge-logistics.workers.dev"
   ],
   "peer_policy": {
     "mode": "closed",

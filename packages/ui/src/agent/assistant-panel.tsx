@@ -3,7 +3,7 @@ import { lazy, memo, Suspense, useEffect, useId, useRef, useState, type ReactNod
 
 import { Button } from "../components/button"
 import { cn } from "../lib/utils"
-import { useAgentRuntime, type Booted } from "./agent-runtime"
+import { useAgentRuntime, type Booted, type RuntimeStatus } from "./agent-runtime"
 import { useLiveAnswer } from "./live-answer"
 import { askAssistant, newChat, useRuntimeChat, type ChatSnapshot } from "./runtime-chat"
 import { ConsentModeSwitch } from "./consent-mode-switch"
@@ -17,11 +17,11 @@ const RuntimeSettingsControls = lazy(() => import("./runtime-settings").then((m)
 export type Suggestion = { text: string; icon?: LucideIcon }
 
 /** A runtime slot. Memoised and prop-stable, so React renders the empty element once and never touches what the runtime puts in it. */
-const Slot = memo(function Slot({ name, className }: { name: "header" | "chat" | "agents" | "settings"; className?: string }) {
+export const Slot = memo(function Slot({ name, className }: { name: "header" | "chat" | "agents" | "settings"; className?: string }) {
   return <div data-ns-slot={name} className={className} />
 })
 
-function ConnectionLine({ chat, runtime }: { chat: ChatSnapshot; runtime: string }) {
+export function ConnectionLine({ chat, runtime }: { chat: ChatSnapshot; runtime: string }) {
   // While a turn runs, say so: what the runtime is doing, or that it waits for the visitor.
   if (chat.chat === "busy") {
     return (
@@ -51,7 +51,7 @@ function ConnectionLine({ chat, runtime }: { chat: ChatSnapshot; runtime: string
  * The browser tab says what the assistant is doing, so a visitor on another tab knows it is still working, that it
  * waits for them, or that the answer is ready.
  */
-function useWorkTitle(chat: ChatSnapshot) {
+export function useWorkTitle(chat: ChatSnapshot) {
   const base = useRef<string | null>(null)
   const wasBusy = useRef(false)
   const busy = chat.chat === "busy"
@@ -133,6 +133,40 @@ function Welcome({ heading, intro, suggestions, chat, onNeedKey }: { heading: st
           ))}
         </ul>
       )}
+    </div>
+  )
+}
+
+/**
+ * The assistant's settings: appearance, consent mode, the runtime's own AI settings, the agents and technical details.
+ * The runtime's slots live here, so it renders in both the sheet and the full page, hidden or not, and never unmounts.
+ */
+export function SettingsBody({ runtime, shown, onBack, className }: { runtime: RuntimeStatus; shown: boolean; onBack: () => void; className?: string }) {
+  return (
+    <div className={cn("flex flex-col gap-8 p-4 sm:p-6", className)}>
+      <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={onBack}>
+        <ArrowLeftIcon /> Back to the chat
+      </Button>
+      <Section title="Appearance">
+        <ThemeSwitch aria-label="Colour theme" />
+      </Section>
+      <Section title="Contacting other sites" description="How much the assistant asks before it sends a request to a partner site. Anything that changes data or cannot be undone always asks.">
+        <ConsentModeSwitch aria-label="When to ask before contacting another site" />
+      </Section>
+      <Section title="AI model" description="The assistant runs on an AI provider you choose. Your key stays in this browser and goes only to that provider.">
+        {/* The runtime puts only its settings body in a slot inside <details>, with no gear summary of its own. */}
+        <details open className="tb-ai-settings">
+          <summary>AI model settings</summary>
+          <Slot name="settings" />
+        </details>
+        {runtime === "ready" && shown && <Suspense><RuntimeSettingsControls /></Suspense>}
+      </Section>
+      <Section title="Assistants on this page" description="Each one lights up while it works on your request.">
+        <Slot name="agents" />
+      </Section>
+      <Section title="Technical details">
+        <Slot name="header" />
+      </Section>
     </div>
   )
 }
@@ -263,31 +297,7 @@ export function AssistantPanel({
         </div>
 
         <div hidden={!settings} className="min-h-0 flex-1 overflow-y-auto">
-          <div className="flex flex-col gap-8 p-4 sm:p-6">
-            <Button variant="ghost" size="sm" className="-ml-2 self-start" onClick={() => setView("chat")}>
-              <ArrowLeftIcon /> Back to the chat
-            </Button>
-            <Section title="Appearance">
-              <ThemeSwitch aria-label="Colour theme" />
-            </Section>
-            <Section title="Contacting other sites" description="How much the assistant asks before it sends a request to a partner site. Anything that changes data or cannot be undone always asks.">
-              <ConsentModeSwitch aria-label="When to ask before contacting another site" />
-            </Section>
-            <Section title="AI model" description="The assistant runs on an AI provider you choose. Your key stays in this browser and goes only to that provider.">
-              {/* The runtime puts only its settings body in a slot inside <details>, with no gear summary of its own. */}
-              <details open className="tb-ai-settings">
-                <summary>AI model settings</summary>
-                <Slot name="settings" />
-              </details>
-              {runtime === "ready" && settings && <Suspense><RuntimeSettingsControls /></Suspense>}
-            </Section>
-            <Section title="Assistants on this page" description="Each one lights up while it works on your request.">
-              <Slot name="agents" />
-            </Section>
-            <Section title="Technical details">
-              <Slot name="header" />
-            </Section>
-          </div>
+          <SettingsBody runtime={runtime} shown={settings} onBack={() => setView("chat")} />
         </div>
       </div>
     </aside>
