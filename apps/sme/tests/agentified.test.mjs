@@ -14,7 +14,7 @@ import { ScriptedModel } from "./scripted_model.mjs";
 
 const NETWORK_NAME = "tradebridge_sme";
 const BASE = "http://127.0.0.1:8080";
-const PARTNER = "http://localhost:8082/tradebridge_logistics";
+const PARTNER = "https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics";
 const ACTIONS = ["get_business_profile", "list_orders", "get_order"];
 const CALL_BUDGET = 16000;
 
@@ -128,7 +128,7 @@ test("the visitor sees the exact request, and declining contacts nothing", async
   assert.equal(asked.length, 1);
   assert.equal(asked[0].requestText, request);
   assert.equal(asked[0].peerLabel, "TradeBridge Logistics");
-  assert.equal(asked[0].peerOrigin, "localhost:8082");
+  assert.equal(asked[0].peerOrigin, "tradebridge-logistics.tradebridge-logistics.workers.dev");
   const toolMessage = model.calls[1].messages.find((m) => m.role === "tool");
-  assert.match(toolMessage.content, /The user declined to contact localhost:8082/);
+  assert.match(toolMessage.content, /The user declined to contact tradebridge-logistics.tradebridge-logistics.workers.dev/);
 });

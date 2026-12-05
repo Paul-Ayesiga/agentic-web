@@ -13,7 +13,7 @@
     "build": "tsc -b && vite build",
     "test": "pnpm build && node --test \"tests/*.test.mjs\"",
     "serve": "node ../../skills/agentify-website/scripts/serve_site.mjs dist --port 8080 --open-as 127.0.0.1",
-    "check:partner": "node ../../skills/agentify-website/scripts/check_partner.mjs http://localhost:8082/tradebridge_logistics --origin http://127.0.0.1:8080",
+    "check:partner": "node ../../skills/agentify-website/scripts/check_partner.mjs https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics --origin https://tradebridge-sme.tradebridge-logistics.workers.dev",
     "lint": "eslint",
     "cf:deploy": "pnpm test && wrangler deploy"
   },

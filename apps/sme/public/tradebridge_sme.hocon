@@ -5,8 +5,8 @@
 #   pnpm network          (build_network.mjs public/tradebridge_sme.hocon --manifest public/agent-manifest.json)
 #   pnpm network:check    (same, with --check)
 #
-# Partner: TradeBridge Logistics at http://localhost:8082/tradebridge_logistics (served on this machine, see the
-# README). Before hosting, put its https URL in "tools", "link_labels" and allowed_peers, and LOGISTICS in sme-core.js.
+# Partner: TradeBridge Logistics at https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics (hosted on Cloudflare; for a local partner see the
+# README, and put its URL in "tools", "link_labels" and allowed_peers, and LOGISTICS in sme-core.js.
 #
 # Only the browser runtime's HOCON subset works here: comments, quoted or bare keys,
 # triple-quoted strings, objects and arrays. No include directives and no substitutions.
@@ -42,7 +42,7 @@
     # keyed by the exact URL in the calling agent's "tools". Delete this block if the
     # site calls no partner sites. See references/linking.md.
     "link_labels": {
-        "http://localhost:8082/tradebridge_logistics": "TradeBridge Logistics"
+        "https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics": "TradeBridge Logistics"
     },
 
     "commondefs": {
@@ -120,7 +120,7 @@ How to work:
 {cruse_rules}
 """,
             # Partner sites only: each partner's exact network URL, as in link_labels.
-            "tools": ["http://localhost:8082/tradebridge_logistics"]
+            "tools": ["https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics"]
         }
     ]
 }

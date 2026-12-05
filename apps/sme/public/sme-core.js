@@ -10,10 +10,10 @@ export const BAG_KG = 60;
 export const TIME_ZONE = "Africa/Nairobi";
 
 /** The partner site that estimates delivery. Its page takes a shipment in its link (see estimateLink). */
-// Before hosting, this and the partner URL in tradebridge_sme.hocon and agent-manifest.json change to its https address.
+// The hosted partner. The same URL is in tradebridge_sme.hocon (tools, link_labels) and agent-manifest.json (allowed_peers).
 export const LOGISTICS = {
   name: "TradeBridge Logistics",
-  site: "http://localhost:8082/",
+  site: "https://tradebridge-logistics.tradebridge-logistics.workers.dev/",
 };
 
 const COMMODITIES = {

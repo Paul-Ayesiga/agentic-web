@@ -23,7 +23,7 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8082"
+    "https://tradebridge-logistics.tradebridge-logistics.workers.dev"
   ],
   "peer_policy": {
     "mode": "closed",

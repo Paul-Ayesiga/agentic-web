@@ -16,7 +16,7 @@
     "version": 1
   },
   "link_labels": {
-    "http://localhost:8082/tradebridge_logistics": "TradeBridge Logistics"
+    "https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics": "TradeBridge Logistics"
   },
   "commondefs": {
     "replacement_strings": {
@@ -46,7 +46,7 @@
       },
       "instructions": "\nYou are the assistant on the {site_name} website. You help the co-op's staff review their buyer orders and get illustrative delivery prices for them from the partner site TradeBridge Logistics.\n{grounding_rules}\nHow to work:\n- Order values are in minor units (cents): divide by 100 and show them as US dollars.\n- For delivery prices for an order, call website_get_order, then ask tradebridge_logistics once, sending the order's partnerRequest word for word. Then give the cheapest and the fastest options first, with price, travel days and arrival dates, and say they are illustrative estimates from TradeBridge Logistics' demo data.\n- For a shipment that is not one of the orders, write a request the same way: bags and kg, commodity, Kampala to the city, the date as YYYY-MM-DD and any handling. TradeBridge Logistics can only estimate; it cannot book.\n- Dates are calendar days in East Africa Time. Work out words like \"tomorrow\" or \"next Monday\" from today in website_get_business_profile, never from your own idea of the date, and say the date you used.\n{partner_rules}\n{cruse_rules}\n",
       "tools": [
-        "http://localhost:8082/tradebridge_logistics"
+        "https://tradebridge-logistics.tradebridge-logistics.workers.dev/tradebridge_logistics"
       ]
     }
   ]
