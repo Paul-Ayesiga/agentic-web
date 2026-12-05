@@ -1,0 +1,190 @@
+/*
+  TradeBridge design tokens: TradeBridge blue, Poppins with Tex Gyre Adventor for headings, sharp corners.
+  Every size is on the 4px grid and every colour is a semantic token. Rules for using them: packages/ui/README.md.
+
+  Choices made on purpose:
+  - dark --primary-foreground is dark ink: white on #8a9fdc fails contrast (2.4:1).
+  - --input is stronger than --border so a field's edge is visible (non-text contrast).
+  - status colours get a -soft partner and a -foreground for text on the soft fill.
+  - one radius scale (4/6/8/12).
+*/
+
+/* `.light` re-declares the light theme on an element inside a dark page. */
+:root,
+.light {
+  /* Surfaces: the page frame is parchment, the working sheet is white. */
+  --background: #ffffff;
+  --foreground: #1f2330;
+  --card: #ffffff;
+  --card-foreground: #1f2330;
+  --popover: #ffffff;
+  --popover-foreground: #1f2330;
+  --surface-2: #fafafb;
+
+  /* Brand: TradeBridge blue. */
+  --primary: #445cab;
+  --primary-foreground: #ffffff;
+  --primary-hover: #384c8f;
+  --secondary: #eaedf8;
+  --secondary-foreground: #384c8f;
+
+  --muted: #f4f4f6;
+  --muted-foreground: #666a7a;
+  --faint-foreground: #9094a3;
+  --accent: #efeff2;
+  --accent-foreground: #1f2330;
+
+  /* Status. Text on a -soft fill uses the -foreground. Never colour alone: pair with an icon or word. */
+  --success: #2e9e68;
+  --success-soft: #e4f3eb;
+  --success-foreground: #1f6b47;
+  --warning: #b0751d;
+  --warning-soft: #f7eddb;
+  --warning-foreground: #7a5217;
+  --destructive: #cf3b34;
+  --destructive-soft: #fae8e6;
+  --destructive-foreground: #94281f;
+  --info: #445cab;
+  --info-soft: #eaedf8;
+  --info-foreground: #384c8f;
+
+  --border: rgba(28, 32, 52, 0.11);
+  --border-soft: rgba(28, 32, 52, 0.06);
+  --input: rgba(28, 32, 52, 0.22);
+  --ring: #4f69c2;
+
+  /* Data visualisation: five validated hues, used in this order. Series by meaning, never by whim. */
+  --chart-1: #445cab;
+  --chart-2: #1aa9a0;
+  --chart-3: #df9f37;
+  --chart-4: #7b6cd6;
+  --chart-5: #c66a4b;
+  /* The assistant's glow (Ask launcher): magenta into blue. */
+  --ai-from: #b14fd6;
+  --ai-to: #3f8ee6;
+  --chart-grid: rgba(28, 32, 52, 0.07);
+  --chart-axis: rgba(28, 32, 52, 0.22);
+  --chart-muted: #c3c5cf;
+
+  /* Ask's shade: a surface that deepens into a blue glow at the bottom (behind the suggestions and the box), soft
+     pills and a lifted question box. Light keeps the idea softly: text (also red errors) stays 4.5:1 on the glow. */
+  --ask-surface: #ffffff;
+  --ask-glow: #f5f7fe;
+  --ask-chip: #e9eefb;
+  --ask-chip-hover: #dde5f9;
+  --ask-chip-foreground: #1f2330;
+  --ask-composer: #ffffff;
+
+  --sidebar: #f4f4f6;
+  --sidebar-foreground: #2a2e3c;
+  --sidebar-primary: #445cab;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eaedf8;
+  --sidebar-accent-foreground: #384c8f;
+  --sidebar-border: rgba(28, 32, 52, 0.08);
+  --sidebar-ring: #4f69c2;
+
+  /* Inverted surface: tour popovers (dark in both themes, a step lighter in dark mode). */
+  --inverse: #1f2330;
+  --inverse-foreground: #ffffff;
+  --inverse-muted-foreground: #c3c6d4;
+  /* The highlighted plan card: deep brand, white text. */
+  --brand-deep: #263769;
+  --brand-deep-to: #445cab;
+  --brand-deep-foreground: #ffffff;
+  /* Offers: a bright pill ("58% off") that reads on white and on brand-deep. */
+  --offer: #ffd84d;
+  --offer-foreground: #3d2c00;
+
+  --scrim: rgba(15, 18, 32, 0.25);
+  /* Loading placeholders: visible on white and on low-contrast screens. */
+  --skeleton: rgba(28, 32, 52, 0.11);
+  /* The sheet (page) lifts off the desk. */
+  --shadow-sheet: 0 1px 2px rgba(28, 32, 52, 0.06), 0 4px 16px rgba(28, 32, 52, 0.05);
+  --radius: 0.375rem;
+}
+
+.dark {
+  --background: #18191b;
+  --foreground: #ededf2;
+  --card: #18191b;
+  --card-foreground: #ededf2;
+  --popover: #202124;
+  --popover-foreground: #ededf2;
+  --surface-2: #202124;
+
+  /* Strong tone (user, 2026-11-28): neutral near-black surfaces and a deep, saturated brand fill; white text on it
+     5.2:1. As text on the dark page the brand is lighter (`--primary-text`, 7.9:1), see globals.css. */
+  --primary: #4b64d0;
+  --primary-text: #9db0ee;
+  --primary-foreground: #ffffff;
+  --primary-hover: #5570d6;
+  --secondary: rgba(75, 100, 208, 0.24);
+  --secondary-foreground: #b9c6f2;
+
+  --muted: #1f2022;
+  --muted-foreground: #9b9da3;
+  --faint-foreground: #6e7076;
+  --accent: #252629;
+  --accent-foreground: #ededf2;
+
+  --success: #44c98a;
+  --success-soft: rgba(68, 201, 138, 0.16);
+  --success-foreground: #7fdcae;
+  --warning: #e0a23c;
+  --warning-soft: rgba(224, 162, 60, 0.16);
+  --warning-foreground: #ecc47f;
+  --destructive: #f0746b;
+  --destructive-soft: rgba(240, 116, 107, 0.16);
+  --destructive-foreground: #f6a49e;
+  --info: #7d93e2;
+  --info-soft: rgba(75, 100, 208, 0.24);
+  --info-foreground: #b9c6f2;
+
+  --border: rgba(255, 255, 255, 0.1);
+  --border-soft: rgba(255, 255, 255, 0.07);
+  --input: rgba(255, 255, 255, 0.22);
+  --ring: #7d93e2;
+
+  /* Re-stepped from the same five hues for the dark surface. */
+  --chart-1: #748edc;
+  --chart-2: #00a9a0;
+  --chart-3: #bd8630;
+  --chart-4: #8e86d8;
+  --chart-5: #d07759;
+  --ai-from: #c66de6;
+  --ai-to: #5fa2f0;
+  --chart-grid: rgba(255, 255, 255, 0.07);
+  --chart-axis: rgba(255, 255, 255, 0.2);
+  --chart-muted: #55565f;
+
+  /* Near black into deep brand blue (the --brand-deep family), as Chrome's assistant panel. */
+  --ask-surface: #111217;
+  --ask-glow: #1a2758;
+  --ask-chip: #262a38;
+  --ask-chip-hover: #30364a;
+  --ask-chip-foreground: #ededf2;
+  --ask-composer: #1b1d26;
+
+  --sidebar: #0f1011;
+  --sidebar-foreground: #e7e8ef;
+  --sidebar-primary: #4b64d0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: rgba(255, 255, 255, 0.06);
+  --sidebar-accent-foreground: #ededf2;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #7d93e2;
+
+  --inverse: #34353f;
+  --inverse-foreground: #f6f6f9;
+  --inverse-muted-foreground: #c3c5cf;
+  --brand-deep: #232f5c;
+  --brand-deep-to: #3a4d93;
+  --brand-deep-foreground: #ffffff;
+  --offer: #ffd84d;
+  --offer-foreground: #3d2c00;
+
+  --scrim: rgba(0, 0, 0, 0.45);
+  --skeleton: rgba(255, 255, 255, 0.11);
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.25);
+}

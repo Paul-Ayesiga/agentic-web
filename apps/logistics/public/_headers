@@ -1,0 +1,16 @@
+# Cloudflare Pages (Netlify-compatible) headers, from references/bundle_and_hosting.md.
+# CORS only on the public agent artifacts. Nothing on bridge/: callers frame it.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/tradebridge_logistics.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/nsdeploy.json
+  Access-Control-Allow-Origin: *
+/.well-known/nsdeploy-agent.json
+  Access-Control-Allow-Origin: *
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'

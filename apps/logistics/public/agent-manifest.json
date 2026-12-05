@@ -1,0 +1,77 @@
+{
+  "brand": "TradeBridge Logistics Assistant",
+  "networks": [
+    {
+      "name": "tradebridge_logistics",
+      "front_man": "tradebridge_logistics_assistant",
+      "hocon": "./tradebridge_logistics.network.json",
+      "description": "Illustrative coffee shipping estimates from synthetic demonstration data. This prototype is not a carrier and books nothing.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Estimate shipping 500 kg of green coffee from Kampala to Nairobi next Monday.",
+        "Which routes and services do you have, and how heavy can a shipment be?",
+        "Compare road and air for 300 kg of roasted coffee to Nairobi with moisture protection.",
+        "Can you book a truck to Kigali and clear customs for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tradebridge_logistics",
+    "front_man": "tradebridge_logistics_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#445cab"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tradebridge_logistics",
+        "front_man": "tradebridge_logistics_assistant",
+        "aliases": [
+          "tradebridge_logistics",
+          "tradebridge_logistics_assistant"
+        ],
+        "url": "tradebridge_logistics"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_logistics_profile",
+      "get_route_catalog",
+      "estimate_route_quote"
+    ]
+  }
+}

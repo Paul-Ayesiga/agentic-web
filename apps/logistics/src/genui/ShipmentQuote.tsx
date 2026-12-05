@@ -1,0 +1,80 @@
+import { CircleSlashIcon, FlaskConicalIcon, WalletIcon, ZapIcon } from "lucide-react"
+
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@tradebridge/ui/components/card"
+import { Money } from "@tradebridge/ui/kit/display/money"
+import { Stat, StatGrid } from "@tradebridge/ui/kit/stat"
+import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
+import { formatDate, formatDateTime, formatMoney, formatNumber } from "@tradebridge/ui/lib/format"
+
+import { QuoteOption } from "./QuoteOption"
+import type { ShipmentQuote as Quote } from "./schemas"
+
+function NoteList({ title, lines }: { title: string; lines: string[] }) {
+  return (
+    <div className="min-w-0">
+      <h4 className="text-sm font-semibold">{title}</h4>
+      <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm text-muted-foreground">
+        {lines.map((line) => <li key={line}>{line}</li>)}
+      </ul>
+    </div>
+  )
+}
+
+/** The GenUI shipment_quote component: a validated estimate_route_quote result, as a plain answer first. */
+export function ShipmentQuote({ data }: { data: Quote }) {
+  const { request, currency, options } = data
+  const cheapest = options[0]!
+  const fastest = options.reduce((best, o) => (o.transitDays.min < best.transitDays.min ? o : best))
+  const arrives = (o: Quote["options"][number]) => `arrives ${formatDate(o.estimatedArrival.earliest.date)} to ${formatDate(o.estimatedArrival.latest.date)}`
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-heading text-2xl font-bold">Your estimate</CardTitle>
+        <CardDescription className="text-sm">
+          {formatNumber(request.weightKg)} kg of {request.commodityLabel.toLowerCase()}, {request.origin} to {request.destination}, leaving {formatDate(request.shipDate.date)}
+        </CardDescription>
+        <CardAction>
+          <StatusBadge tone="warning" icon={FlaskConicalIcon}>Demo estimate</StatusBadge>
+        </CardAction>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-8">
+        <StatGrid className="xl:grid-cols-2">
+          <Stat label="Cheapest" icon={WalletIcon} value={<Money minor={cheapest.totalMinor} currency={currency} />} hint={`${cheapest.name}, ${arrives(cheapest)}`} />
+          <Stat label="Fastest" icon={ZapIcon} value={`${fastest.transitDays.min} to ${fastest.transitDays.max} days`} hint={`${fastest.name}, ${formatMoney(fastest.totalMinor, currency)}`} />
+        </StatGrid>
+
+        <section aria-labelledby="all-options" className="flex flex-col gap-4">
+          <h3 id="all-options" className="text-lg font-semibold">All options, cheapest first</h3>
+          <ul className="flex flex-col gap-4">
+            {options.map((option) => (
+              <QuoteOption key={option.serviceId} option={option} currency={currency}
+                cheapest={options.length > 1 && option === cheapest} fastest={options.length > 1 && option === fastest} />
+            ))}
+          </ul>
+          {data.unavailableOptions.length > 0 && (
+            <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground" aria-label="Options that cannot carry this shipment">
+              {data.unavailableOptions.map((option) => (
+                <li key={option.serviceId} className="flex items-start gap-2">
+                  <CircleSlashIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+                  {option.name} cannot carry this shipment. {option.reason}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <NoteList title="This price does not include" lines={data.exclusions} />
+          <NoteList title="This estimate assumes" lines={data.assumptions} />
+        </div>
+      </CardContent>
+      <CardFooter className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span className="font-semibold text-warning-foreground">{data.notice}</span>
+        <span aria-hidden>·</span>
+        <span>Tariff <span className="font-mono">{data.tariffVersion}</span></span>
+        <span aria-hidden>·</span>
+        <span>Worked out {formatDateTime(data.estimatedAt)}</span>
+      </CardFooter>
+    </Card>
+  )
+}

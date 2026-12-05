@@ -9,3 +9,6 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# pnpm workspace (TradeBridge apps)
+node_modules/
