@@ -118,7 +118,7 @@ function DraftButtons({ onDraft }: { onDraft: (buyerId: string, sellingTo: strin
           const country = m.basedIn?.split(", ").at(-1) ?? null
           return (
             <Button key={m.buyerId} variant={m.buyerId === drafted ? "default" : "outline"} size="sm" aria-pressed={m.buyerId === drafted} onClick={() => onDraft(m.buyerId, country === "Kenya" ? null : country)}>
-              <MailIcon aria-hidden /> {m.label}{country && <span className="font-normal opacity-80">, {country}</span>}
+              <MailIcon aria-hidden /> <span>{m.label}{country && <span className="font-normal opacity-80">, {country}</span>}</span>
             </Button>
           )
         })}
