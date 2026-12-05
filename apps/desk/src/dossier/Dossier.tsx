@@ -1,4 +1,4 @@
-import { CircleCheckIcon, CircleHelpIcon, FileDownIcon, InfoIcon, LockIcon, Trash2Icon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
+import { CircleHelpIcon, InfoIcon, LockIcon, PrinterIcon, Trash2Icon, TriangleAlertIcon, type LucideIcon } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 
@@ -8,7 +8,7 @@ import { Checkbox } from "@tradebridge/ui/components/checkbox"
 import { Input } from "@tradebridge/ui/components/input"
 import { Textarea } from "@tradebridge/ui/components/textarea"
 import { Facts } from "@tradebridge/ui/kit/display/facts"
-import { CurrencyPicker, DisplayMoney, RateNote } from "@tradebridge/ui/kit/currency"
+import { DisplayMoney, RateNote } from "@tradebridge/ui/kit/currency"
 import { StatusBadge, type Tone } from "@tradebridge/ui/kit/status-badge"
 import { formatDate, formatDateTime, formatNumber } from "@tradebridge/ui/lib/format"
 
@@ -26,7 +26,7 @@ type Ready = { ready: true; notice: string; generatedAt: string; brief: Brief; f
 type NotReady = { ready: false; reason: string; issues: { field: string; reason: string }[] }
 
 /** The dossier for the brief on the page, composed again whenever a partner result, the RFQ review or the brief changes. */
-function useDossier() {
+export function useDossier() {
   const [, setTick] = useState(0)
   useEffect(() => {
     const bump = () => setTick((n) => n + 1)
@@ -42,15 +42,15 @@ function useDossier() {
 }
 
 const FLAGS: { kind: Flag["kind"]; title: string; tone: Tone; icon: LucideIcon }[] = [
-  { kind: "unknown", title: "Unknown: check before you commit", tone: "destructive", icon: CircleHelpIcon },
-  { kind: "risk", title: "Risks", tone: "warning", icon: TriangleAlertIcon },
-  { kind: "missing", title: "Not in this dossier yet", tone: "info", icon: InfoIcon },
-  { kind: "assumption", title: "Assumptions", tone: "muted", icon: InfoIcon },
+  { kind: "unknown", title: "Check these before you commit", tone: "destructive", icon: CircleHelpIcon },
+  { kind: "risk", title: "Watch out", tone: "warning", icon: TriangleAlertIcon },
+  { kind: "missing", title: "Not answered yet", tone: "info", icon: InfoIcon },
+  { kind: "assumption", title: "Assumed", tone: "muted", icon: InfoIcon },
 ]
 const STATUS: Record<string, [string, Tone]> = {
-  unknown: ["Unknown: check first", "destructive"],
-  source_check_needed: ["Check with the authority", "warning"],
-  user_input_needed: ["Your answer needed", "info"],
+  unknown: ["Check first", "destructive"],
+  source_check_needed: ["Ask the authority", "warning"],
+  user_input_needed: ["Needs your answer", "info"],
   prepared: ["Ready (you said)", "success"],
   not_applicable: ["Not needed", "muted"],
 }
@@ -89,7 +89,7 @@ function Part({ title, label, tone, section, children }: { title: string; label:
         </>
       ) : (
         <p className="text-sm text-muted-foreground">
-          {section.state === "not_asked" ? `${section.partner} has not been asked about this brief.` : `${possessive(section.partner)} last result was for a different brief.`} Ask it from the Partners tab; its result is added here.
+          {section.state === "not_asked" ? `${section.partner} has not been asked about this brief.` : `${possessive(section.partner)} last result was for a different brief.`} Ask it in step 2 and its answer is added here.
         </p>
       )}
     </section>
@@ -125,16 +125,15 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
   return (
     <article aria-labelledby={editable ? "dossier-heading" : undefined} className="flex min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h2 id={editable ? "dossier-heading" : undefined} className="font-heading text-2xl font-bold">Trade Dossier</h2>
+        <h2 id={editable ? "dossier-heading" : undefined} className="font-heading text-2xl font-bold">Trade summary</h2>
         <p className="text-sm text-muted-foreground">
           {core.BUSINESS.name} · {formatNumber(brief.quantityKg)} kg {brief.commodityLabel.toLowerCase()}, {brief.origin.city} to {brief.destination.city}, {brief.destination.country} · made {formatDateTime(d.generatedAt)}
         </p>
-        <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm font-semibold text-warning-foreground">{d.notice}. Delivery prices are illustrative, buyers are fictional, and the checklist is guidance only, not legal advice or a customs guarantee.</p>
+        <p className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-foreground"><span className="font-semibold">Demo with a fictional business and sample data. Nothing is booked or sent.</span> Prices are examples, the buyers are made up, and the papers list is guidance, not legal advice or a customs guarantee.</p>
       </header>
 
       <section className="dossier-part flex flex-col gap-3">
-        <h3 className="font-heading text-lg font-bold">The shipment brief</h3>
-        <StatusBadge tone="success" icon={CircleCheckIcon}>Checked by the Desk</StatusBadge>
+        <h3 className="font-heading text-lg font-bold">Your coffee</h3>
         <Facts
           facts={[
             ["Route", `${brief.origin.city} to ${brief.destination.city}, ${brief.destination.country}`],
@@ -142,14 +141,14 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
             ["Amount", `${formatNumber(brief.quantityKg)} kg (about ${formatNumber(brief.bags)} bags)`],
             ["Leaves", `${brief.shipDate.weekday}, ${formatDate(brief.shipDate.date)}`],
             ["Extra care", brief.handling.length ? brief.handling.map((h) => h.label).join(", ") : "None"],
-            ["Value (private, never sent)", brief.declaredValue ? <DisplayMoney key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
+            ["Worth (private, never sent)", brief.declaredValue ? <DisplayMoney key="v" minor={brief.declaredValue.minor} currency={brief.declaredValue.currency} /> : "Not given"],
           ]}
         />
       </section>
 
       <section className="dossier-part flex flex-col gap-4 border-t pt-5">
-        <h3 className="font-heading text-lg font-bold">Unknowns, risks and assumptions</h3>
-        <p className="text-sm text-muted-foreground">Worked out by fixed rules from the parts below. Nothing here is resolved for you.</p>
+        <h3 className="font-heading text-lg font-bold">What to check</h3>
+        <p className="text-sm text-muted-foreground">Picked out from the answers below by fixed rules. Nothing here is decided for you.</p>
         {FLAGS.map((g) => {
           const these = flags.filter((f) => f.kind === g.kind)
           if (!these.length) return null
@@ -170,7 +169,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
         })}
       </section>
 
-      <Part title="Delivery options" label="Illustrative" tone="warning" section={logistics}>
+      <Part title="Transport" label="Example prices" tone="warning" section={logistics}>
         {logistics.state === "ready" && (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -193,7 +192,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
         )}
       </Part>
 
-      <Part title="Buyer matches" label="Demo: fictional buyers" tone="warning" section={buyers}>
+      <Part title="Possible buyers" label="Fictional buyers" tone="warning" section={buyers}>
         {buyers.state === "ready" && (
           <ul className="flex flex-col gap-2">
             {buyers.matches.map((m) => (
@@ -211,7 +210,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
 
       <section className="dossier-part flex flex-col gap-3 border-t pt-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-heading text-lg font-bold">Draft request for quotation</h3>
+          <h3 className="font-heading text-lg font-bold">Message to a buyer (draft)</h3>
           {rfq.state === "not_drafted" ? <StatusBadge tone="muted">Not included</StatusBadge> : (
             <div className="flex flex-wrap gap-2">
               <StatusBadge tone="muted" icon={LockIcon}>Not sent</StatusBadge>
@@ -220,10 +219,10 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
           )}
         </div>
         {rfq.state === "not_drafted" ? (
-          <p className="text-sm text-muted-foreground">Buyer Exchange has not drafted an RFQ for this brief. Ask it from the Partners tab.</p>
+          <p className="text-sm text-muted-foreground">No message drafted yet. In step 2, choose "Draft a message" under Possible buyers.</p>
         ) : (
           <>
-            <p className="text-sm">To <span className="font-medium">{rfq.buyerLabel}</span>, a fictional buyer that cannot be contacted. Drafted by TradeBridge Buyer Exchange{rfq.edited ? ", edited by you" : ""}.</p>
+            <p className="text-sm">To <span className="font-medium">{rfq.buyerLabel}</span>, a fictional buyer that cannot be contacted. Written by TradeBridge Buyer Exchange{rfq.edited ? ", changed by you" : ""}. Fill in the parts in [brackets].</p>
             {editable ? <RfqEditor rfq={rfq} /> : (
               <div className="flex flex-col gap-2 rounded-lg border p-3">
                 <p className="text-sm font-semibold">{rfq.subject}</p>
@@ -235,7 +234,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
         )}
       </section>
 
-      <Part title="Readiness checklist" label="Guidance only" tone="warning" section={readiness}>
+      <Part title="Papers you need" label="Guidance only" tone="warning" section={readiness}>
         {readiness.state === "ready" && (
           <>
             <ul className="flex flex-col gap-2">
@@ -260,8 +259,8 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
       </Part>
 
       <section className="dossier-part flex flex-col gap-3 border-t pt-5">
-        <h3 className="font-heading text-lg font-bold">Which sites contributed</h3>
-        <p className="text-sm text-muted-foreground">From the runtime's own trace in this browser: each partner request and each site action, in order.</p>
+        <h3 className="font-heading text-lg font-bold">What the assistants did</h3>
+        <p className="text-sm text-muted-foreground">From the assistant's own log in this browser: each request to a partner site and each step, in order.</p>
         {trace.length ? (
           <ol className="flex flex-col gap-1 text-sm">
             {trace.map((t, n) => (
@@ -272,7 +271,7 @@ function DossierDocument({ d, trace, editable }: { d: Ready; trace: { at: string
             ))}
           </ol>
         ) : (
-          <p className="text-sm text-muted-foreground">No assistant steps in this browser yet.</p>
+          <p className="text-sm text-muted-foreground">The assistant was not used for this summary.</p>
         )}
       </section>
     </article>
@@ -290,7 +289,7 @@ export function DossierPanel({ turns, siteNames }: { turns: Turn[]; siteNames: R
   if (!d.ready) {
     return (
       <section aria-labelledby="dossier-heading" className="flex flex-col gap-3">
-        <h2 id="dossier-heading" className="font-heading text-xl font-bold">Trade Dossier</h2>
+        <h2 id="dossier-heading" className="font-heading text-xl font-bold">Trade summary</h2>
         <p className="text-sm">{d.reason}</p>
         <ul className="list-disc pl-5 text-sm">{d.issues.map((i) => <li key={i.field}>{i.reason}</li>)}</ul>
       </section>
@@ -304,11 +303,10 @@ export function DossierPanel({ turns, siteNames }: { turns: Turn[]; siteNames: R
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => window.print()}><FileDownIcon aria-hidden /> Export PDF</Button>
-        <Button variant="ghost" onClick={() => dossier.clearDossier()}><Trash2Icon aria-hidden /> Clear results</Button>
+        <Button size="lg" onClick={() => window.print()}><PrinterIcon aria-hidden /> Print or save as PDF</Button>
+        <Button variant="ghost" size="lg" onClick={() => dossier.clearDossier()}><Trash2Icon aria-hidden /> Clear the answers</Button>
       </div>
-      <CurrencyPicker />
-      <p className="text-xs text-muted-foreground">Export opens your browser's print dialog: choose "Save as PDF". The dossier stays in this browser; nothing is uploaded.</p>
+      <p className="text-sm text-muted-foreground">To keep a copy, choose "Save as PDF" in the print window. Your summary stays in this browser; nothing is uploaded.</p>
       <DossierDocument d={d} trace={trace} editable />
       {createPortal(
         <div id="dossier-print" aria-hidden>

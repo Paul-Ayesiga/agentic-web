@@ -11,9 +11,9 @@ import { readinessSchema, refusalSchema, type Answer, type Readiness, type Readi
 
 /** Each plan status, in words a seller reads at a glance. Order is the order lines are worth looking at. */
 export const STATUS_VIEW: Record<Status, { label: string; tone: Tone; icon: LucideIcon }> = {
-  unknown: { label: "Unknown: check first", tone: "destructive", icon: CircleHelpIcon },
-  source_check_needed: { label: "Check with the authority", tone: "warning", icon: FileSearchIcon },
-  user_input_needed: { label: "Your answer needed", tone: "info", icon: MessageCircleQuestionIcon },
+  unknown: { label: "Check first", tone: "destructive", icon: CircleHelpIcon },
+  source_check_needed: { label: "Ask the authority", tone: "warning", icon: FileSearchIcon },
+  user_input_needed: { label: "Needs your answer", tone: "info", icon: MessageCircleQuestionIcon },
   prepared: { label: "Ready (you said)", tone: "success", icon: CircleCheckIcon },
   not_applicable: { label: "Not needed", tone: "muted", icon: CircleXIcon },
 }
@@ -43,17 +43,36 @@ export function SourceLine({ source, compact = false }: { source: Source; compac
 
 function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id: string, answer: Answer) => void; compact: boolean }) {
   const view = STATUS_VIEW[item.status]
-  // A partner's embed shows each line in a few rows; the open questions keep their explanation and caveats.
-  const open = item.status === "unknown" || item.status === "source_check_needed"
-  if (compact && !open) {
+  // A partner's embed shows each line in two or three rows: what it is, its status and the next step. Why, who, the
+  // caveats and the official pages stay one tap away.
+  // Lines the visitor answers on this site's own page are one short row each; the open questions get a box.
+  if (compact && (item.status === "user_input_needed" || item.status === "prepared")) {
+    return (
+      <li className="flex flex-col gap-0.5 border-l-2 py-1 pl-3 text-sm" data-status={item.status}>
+        <p className="font-medium">{item.title}{item.status === "prepared" && <span className="font-normal text-success-foreground"> · ready, you said</span>}</p>
+        {item.nextStep && <p className="text-muted-foreground">{item.nextStep}</p>}
+      </li>
+    )
+  }
+  if (compact) {
     return (
       <li className="flex flex-col gap-1.5 rounded-xl border p-3" data-status={item.status}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <p className="min-w-0 text-sm font-semibold">{item.title}</p>
           <StatusBadge tone={view.tone} icon={view.icon}>{view.label}</StatusBadge>
         </div>
-        {item.nextStep && <p className="text-sm text-muted-foreground">{item.nextStep}</p>}
-        <p className="text-xs text-muted-foreground">Source: {[...new Set(item.sources.map((s) => s.agency))].join("; ")}</p>
+        {item.nextStep && <p className="text-sm">{item.nextStep}</p>}
+        <details className="text-sm">
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Why, who to ask, and the official source</summary>
+          <div className="mt-2 flex flex-col gap-2 border-l-2 pl-3">
+            <p>{item.applicability}</p>
+            <p><span className="text-muted-foreground">Who: </span>{item.who}</p>
+            {item.caveats.length > 0 && <ul className="flex list-disc flex-col gap-1 pl-5 text-muted-foreground">{item.caveats.map((c) => <li key={c}>{c}</li>)}</ul>}
+            {item.sources.length > 0
+              ? <ul className="flex flex-col gap-3">{item.sources.map((s) => <SourceLine key={s.id} source={s} compact />)}</ul>
+              : <p className="font-medium text-warning-foreground">No official source found yet.</p>}
+          </div>
+        </details>
       </li>
     )
   }
@@ -86,7 +105,7 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
         </ul>
       )}
       {item.sources.length > 0 ? (
-        <details className="text-sm" open={!compact}>
+        <details className="text-sm">
           <summary className="cursor-pointer font-medium">{item.sources.length === 1 ? "Official source" : `${item.sources.length} official sources`}</summary>
           <ul className="mt-2 flex flex-col gap-3 border-l-2 pl-3">{item.sources.map((s) => <SourceLine key={s.id} source={s} compact={compact} />)}</ul>
         </details>
@@ -105,10 +124,11 @@ function Line({ item, onAnswer, compact }: { item: ReadinessItem; onAnswer?: (id
 export function Checklist({ data, onAnswer, compact = false }: { data: Readiness; onAnswer?: (id: string, answer: Answer) => void; compact?: boolean }) {
   const { request } = data
   const stages = [...new Set(data.items.map((i) => i.stage))]
+  const skipped = data.items.filter((i) => i.status === "not_applicable")
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-2xl font-bold">Readiness checklist</CardTitle>
+        <CardTitle className="font-heading text-2xl font-bold">Papers for this trip</CardTitle>
         <CardDescription className="text-sm">
           {formatNumber(request.quantityKg)} kg of {request.commodityLabel.toLowerCase()}, {request.origin} to {request.destination}
           {request.shipDate ? `, leaving ${request.shipDate.weekday} ${formatDate(request.shipDate.date)} (${request.shipDate.daysFromToday === 0 ? "today" : `in ${request.shipDate.daysFromToday} days`})` : ""}
@@ -123,15 +143,21 @@ export function Checklist({ data, onAnswer, compact = false }: { data: Readiness
             <li key={s}><StatusBadge tone={STATUS_VIEW[s].tone} icon={STATUS_VIEW[s].icon}>{data.summary[s]} · {STATUS_VIEW[s].label}</StatusBadge></li>
           ))}
         </ul>
-        {stages.map((stage) => (
-          <section key={stage} aria-label={stage} className="flex flex-col gap-3">
-            <h3 className="caps text-muted-foreground">{stage}</h3>
-            <ul className="flex flex-col gap-3">
-              {data.items.filter((i) => i.stage === stage).map((item) => <Line key={item.id} item={item} onAnswer={onAnswer} compact={compact} />)}
-            </ul>
-          </section>
-        ))}
-        <details className="text-sm" open={!compact}>
+        {stages.map((stage) => {
+          // In the embed, lines that do not apply are named in one sentence at the end, not shown one by one.
+          const lines = data.items.filter((i) => i.stage === stage && !(compact && i.status === "not_applicable"))
+          if (!lines.length) return null
+          return (
+            <section key={stage} aria-label={stage} className="flex flex-col gap-3">
+              <h3 className="caps text-muted-foreground">{stage}</h3>
+              <ul className="flex flex-col gap-3">
+                {lines.map((item) => <Line key={item.id} item={item} onAnswer={onAnswer} compact={compact} />)}
+              </ul>
+            </section>
+          )
+        })}
+        {compact && skipped.length > 0 && <p className="text-sm text-muted-foreground">Not needed for this trip: {skipped.map((i) => i.title).join("; ")}.</p>}
+        <details className="text-sm">
           <summary className="cursor-pointer font-medium">How this checklist is made, and what it is not</summary>
           <div className="mt-3 flex flex-col gap-2 text-muted-foreground">
             <p>{data.method}</p>

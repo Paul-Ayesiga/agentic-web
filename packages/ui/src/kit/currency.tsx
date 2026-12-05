@@ -68,11 +68,11 @@ export function CurrencyPicker({ label = "Show prices in", size = "sm" }: { labe
  * An amount in the visitor's chosen currency. When that is not the amount's own currency, the converted figure is
  * marked ≈ and the original follows it, so nothing reads as a price in shillings that nobody quoted.
  */
-export function DisplayMoney({ minor, currency, className }: { minor: number; currency: string; className?: string }) {
+export function DisplayMoney({ minor, currency, className, align = "end" }: { minor: number; currency: string; className?: string; align?: "start" | "end" }) {
   const display = useDisplayCurrency()
   if (!isCurrency(currency) || display === currency) return <Money minor={minor} currency={currency} className={className} />
   return (
-    <span className="inline-flex flex-col items-end gap-0.5">
+    <span className={cn("inline-flex flex-col gap-0.5", align === "end" ? "items-end" : "items-start")}>
       <span className={cn("whitespace-nowrap", className)}>
         <span aria-hidden>≈ </span>
         <span className="sr-only">about </span>

@@ -51,7 +51,7 @@ export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-heading text-2xl font-bold">Your estimate</CardTitle>
+        <CardTitle className="font-heading text-2xl font-bold">{compact ? "Ways to send it" : "Your estimate"}</CardTitle>
         <CardDescription className="text-sm">
           {formatNumber(request.weightKg)} kg of {request.commodityLabel.toLowerCase()}, {request.origin} to {request.destination}, leaving {formatDate(request.shipDate.date)}
         </CardDescription>
@@ -59,15 +59,20 @@ export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?
           <StatusBadge tone="warning" icon={FlaskConicalIcon}>Demo estimate</StatusBadge>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-8">
-        {!compact && <CurrencyPicker />}
-        <StatGrid className="xl:grid-cols-2">
-          <Stat label="Cheapest" icon={WalletIcon} value={<DisplayMoney minor={cheapest.totalMinor} currency={currency} />} hint={`${cheapest.name}, ${arrives(cheapest)}`} />
-          <Stat label="Fastest" icon={ZapIcon} value={`${fastest.transitDays.min} to ${fastest.transitDays.max} days`} hint={`${fastest.name}, ${money(fastest.totalMinor, currency)}`} />
-        </StatGrid>
+      <CardContent className={compact ? "flex flex-col gap-4" : "flex flex-col gap-8"}>
+        {/* The embed is a list of rows that already marks the cheapest and the fastest; the page leads with both. */}
+        {!compact && (
+          <>
+            <CurrencyPicker />
+            <StatGrid className="xl:grid-cols-2">
+              <Stat label="Cheapest" icon={WalletIcon} value={<DisplayMoney minor={cheapest.totalMinor} currency={currency} />} hint={`${cheapest.name}, ${arrives(cheapest)}`} />
+              <Stat label="Fastest" icon={ZapIcon} value={`${fastest.transitDays.min} to ${fastest.transitDays.max} days`} hint={`${fastest.name}, ${money(fastest.totalMinor, currency)}`} />
+            </StatGrid>
+          </>
+        )}
 
         <section aria-labelledby="all-options" className="flex flex-col gap-4">
-          <h3 id="all-options" className="text-lg font-semibold">All options, cheapest first</h3>
+          <h3 id="all-options" className={compact ? "sr-only" : "text-lg font-semibold"}>All options, cheapest first</h3>
           {compact ? (
             <ul className="flex flex-col divide-y">
               {options.map((option) => (

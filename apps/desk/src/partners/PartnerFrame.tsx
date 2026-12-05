@@ -8,7 +8,7 @@ import { dossier } from "@/lib/core"
  * A partner site's own result card, rendered by its own page (?view=card) from the exact arguments its agent ran
  * with. This page shows the partner's card; it never works out or restates a price, a match or a draft itself.
  * Only the partner's frame may size it, and only with a number. The result it shows goes to the Trade Dossier, which
- * checks its shape (dossier-core.js). It loads at once, even in a hidden tab, so the Dossier gets it.
+ * checks its shape (dossier-core.js).
  */
 export function PartnerFrame({ src, title, partnerId }: { src: string; title: string; partnerId: string }) {
   const frame = useRef<HTMLIFrameElement>(null)

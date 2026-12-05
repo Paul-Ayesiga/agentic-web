@@ -23,7 +23,7 @@ export function Provenance({ buyer }: { buyer: Pick<BuyerMatch, "source" | "chec
 
 function MatchItem({ match, selected, onDraft, compact }: { match: BuyerMatch; selected: boolean; onDraft?: (buyerId: string) => void; compact: boolean }) {
   return (
-    <li className="flex flex-col gap-3 rounded-xl border p-4 data-[selected=true]:border-primary" data-selected={selected}>
+    <li className={compact ? "flex flex-col gap-1.5 rounded-xl border p-3" : "flex flex-col gap-3 rounded-xl border p-4 data-[selected=true]:border-primary"} data-selected={selected}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold">{match.label} <span className="font-normal text-muted-foreground">· {match.kind}, {match.city}</span></p>
@@ -31,9 +31,11 @@ function MatchItem({ match, selected, onDraft, compact }: { match: BuyerMatch; s
         </div>
         <StatusBadge tone={match.fit === "strong" ? "success" : "muted"} icon={false}>{match.fit === "strong" ? "Strong fit" : "Partial fit"}</StatusBadge>
       </div>
-      <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
-        {match.reasons.map((reason) => <li key={reason}>{reason}</li>)}
-      </ul>
+      {compact ? <p className="text-sm text-muted-foreground">{match.reasons.join(" · ")}</p> : (
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+          {match.reasons.map((reason) => <li key={reason}>{reason}</li>)}
+        </ul>
+      )}
       {!compact && <Provenance buyer={match} />}
       {onDraft && (
         <Button variant={selected ? "default" : "outline"} size="sm" className="self-start" aria-pressed={selected} onClick={() => onDraft(match.buyerId)}>
@@ -61,7 +63,7 @@ export function BuyerMatches({ data, selected, onDraft, compact = false }: { dat
           <StatusBadge tone="warning" icon={FlaskConicalIcon}>Fictional buyers</StatusBadge>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col gap-6">
+      <CardContent className={compact ? "flex flex-col gap-4" : "flex flex-col gap-6"}>
         {data.matches.length ? (
           <ul className="flex flex-col gap-3" aria-label="Matching sample buyers, strongest first">
             {data.matches.map((match) => <MatchItem key={match.buyerId} match={match} selected={match.buyerId === selected} onDraft={onDraft} compact={compact} />)}
@@ -69,7 +71,10 @@ export function BuyerMatches({ data, selected, onDraft, compact = false }: { dat
         ) : (
           <EmptyState icon={CircleSlashIcon} title="No sample buyer in this city buys this lot" description="Try the other city or the other kind of coffee." />
         )}
-        {data.notMatched.length > 0 && (
+        {compact && data.notMatched.length > 0 && (
+          <p className="text-sm text-muted-foreground">Not a match: {data.notMatched.map((n) => n.label).join(", ")}. The full page says why.</p>
+        )}
+        {!compact && data.notMatched.length > 0 && (
           <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground" aria-label="Buyers in this city that did not match">
             {data.notMatched.map((n) => (
               <li key={n.buyerId} className="flex items-start gap-2">
@@ -79,7 +84,7 @@ export function BuyerMatches({ data, selected, onDraft, compact = false }: { dat
             ))}
           </ul>
         )}
-        <details className="text-sm" open={!compact}>
+        <details className="text-sm">
           <summary className="cursor-pointer font-medium">How matching works, and what a match does not mean</summary>
           <div className="mt-3 flex flex-col gap-2 text-muted-foreground">
             <p>{data.method}</p>

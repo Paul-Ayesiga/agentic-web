@@ -2,7 +2,15 @@
 
 The caller site of TradeBridge. It works for **Nile Bean Co-op**, a fictional coffee co-op in Kampala. The visitor fills in one trade brief: where the coffee goes, what it is, how much, when it leaves, any extra care, and a private value. They can fill it in on the page or describe it to the assistant in their own words. With the visitor's consent, the Desk's assistant then asks three separate agentic websites: **TradeBridge Logistics** for illustrative delivery prices, **TradeBridge Buyer Exchange** for fictional sample buyers and a request for quotation (RFQ) drafted for review, and **TradeBridge TradeReady** for a document checklist linked to official sources. Every step any site's agents take shows under **What the assistants did**, from the runtime's own trace. The co-op, its brief, the prices and the buyers are synthetic demonstration data. Nothing is booked, paid or sent to a buyer.
 
-The chat is the whole page: a big question, tappable suggestions, and a floating message box that grows wider and taller while it has focus or text, with a ring that turns while the agents work. A **Workspace** beside it (a full-screen sheet on smaller screens) has three tabs: **Brief** (the form), **Partners** (what each partner would get, and its result) and **Activity** (the trace). The shared layout is `AssistantPage` in `packages/ui`.
+The page is three plain steps, written for a seller rather than a developer:
+
+1. **Your coffee:** four questions (where to, what kind, how much in bags or kilograms, when), with extra care and the private value folded under **More details**.
+2. **Answers:** the visitor sees who would be asked and what they would get, and presses **Ask them**. Three short headlines (cheapest transport, possible buyers, papers) lead, and each partner's own card follows. **Draft a message** asks Buyer Exchange to draft a message to the best match.
+3. **Summary:** the Trade Dossier, to print or save as a PDF.
+
+The assistant is a helper, not the front door: **Ask a question** opens it in a side panel (the shared `AssistantPanel`), and it can do every step for the visitor. **How it works** shows the partner sites and the assistants' log. Prices show in UGX, KES or USD, chosen in the header.
+
+The steps work without an AI key. **Ask them** loads each partner's own card page with the shipment in its link, after the visitor has seen what it holds; no agent is involved, and the page does not say one was. When the assistant asks a partner instead, the card comes from exactly what that partner's agent ran.
 
 ## Run it
 
@@ -61,10 +69,9 @@ The site actions are all local reads: `get_desk_profile`, `get_trade_brief`, `va
   - It can use only the reads that partner's bridge shares with this origin, such as Logistics' route catalogue and estimate. They run in a hidden frame on the partner's origin.
   - A call costs more than the card's token estimate, because the partner's agent makes its own model calls.
 - **Writes:** none. The partner shares no writes, and nothing is booked or paid.
-- **Partner results:** the chat gets only the partner's text answer. Once a partner's agent has run for this brief, the **Partners** tab shows that partner's own card: Logistics' estimate, Buyer Exchange's matches and RFQ draft, or TradeReady's checklist.
+- **Partner results:** the chat gets only the partner's text answer. Once a partner's agent has run for this brief, the **Answers** step shows that partner's own card: Logistics' estimate, Buyer Exchange's matches and RFQ draft, or TradeReady's checklist.
   - The partner's own page (`?view=card`) renders the card in a frame, from the exact arguments its agent ran with, by its own rules. The Desk never works out or restates a price or a match.
   - The frame tells this page its height and the result it shows. This page accepts them only from the partner's origin and that frame, and keeps a result only after `dossier-core.js` checks its shape.
-  - Frames load even in a hidden tab, so the Dossier gets every result.
   - **Open the site** opens the partner's full page with the shipment filled in.
 - **Consent modes** (Settings, "Contacting other sites"):
   - **Ask every time** (the default) shows the card for each partner call.
@@ -78,7 +85,7 @@ The site actions are all local reads: `get_desk_profile`, `get_trade_brief`, `va
 
 ## The Trade Dossier
 
-The **Dossier** tab brings together, for the brief on the page:
+The **Summary** step (the Trade Dossier) brings together, for the brief on the page:
 
 - the checked brief, with the private value (it is never sent);
 - each partner's result, as that partner's own card computed it: delivery options (**Illustrative**), buyer matches (**Demo: fictional buyers**) and the readiness checklist (**Guidance only**), each with its source site, version and time;
@@ -126,7 +133,7 @@ All four sites share these protections:
 
 ## Differences from the plan, so far
 
-- **A full-page chat with a workspace instead of a navigation shell.** The plan suggests a React shell with navigation. The Desk puts the conversation first and the brief, partners and trace in one tabbed workspace.
+- **Three steps instead of a navigation shell.** The plan suggests a React shell with navigation. The Desk is one guided path (coffee, answers, summary) with the assistant in a side panel, because its users are sellers, not developers.
 - **The Dossier is composed by rules, not by an agent.** The plan's `dossier_composer` combines the results. Here the page composes the Dossier by fixed rules, so no model can drop an unknown or soften a risk. `dossier_composer` reads it and reports on it.
 - **Partner results come from the partners' own cards.** The runtime keeps only the first 240 characters of a partner's result. So the Desk takes each result from that partner's own card frame, which computes it from the exact arguments its agent ran with.
 - **The checklist in the Dossier has no answers.** The visitor answers TradeReady's questions on TradeReady's own page, and those answers stay on that site.
