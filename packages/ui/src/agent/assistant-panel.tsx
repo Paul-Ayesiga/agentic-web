@@ -1,5 +1,5 @@
 import { ArrowLeftIcon, BotIcon, CircleAlertIcon, KeyRoundIcon, Maximize2Icon, MessageCircleIcon, Minimize2Icon, Settings2Icon, SquarePenIcon, XIcon, type LucideIcon } from "lucide-react"
-import { memo, useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { lazy, memo, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react"
 
 import { Button } from "../components/button"
 import { cn } from "../lib/utils"
@@ -8,6 +8,9 @@ import { askAssistant, newChat, useRuntimeChat, type ChatSnapshot } from "./runt
 import { ThemeSwitch } from "./theme-switch"
 
 export const ASSISTANT_ID = "assistant"
+
+// Only Settings needs the dropdowns (and the Select behind them), so they load the first time Settings opens.
+const RuntimeSettingsControls = lazy(() => import("./runtime-settings").then((m) => ({ default: m.RuntimeSettingsControls })))
 
 export type Suggestion = { text: string; icon?: LucideIcon }
 
@@ -212,6 +215,7 @@ export function AssistantPanel({
                 <summary>AI model settings</summary>
                 <Slot name="settings" />
               </details>
+              {runtime === "ready" && settings && <Suspense><RuntimeSettingsControls /></Suspense>}
             </Section>
             <Section title="Assistants on this page" description="Each one lights up while it works on your request.">
               <Slot name="agents" />

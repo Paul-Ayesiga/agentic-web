@@ -83,6 +83,10 @@
 #agent-app .ns-settings-body button.ghost { background: transparent; color: var(--foreground); border: 1px solid var(--input); }
 #agent-app .ns-settings-advanced { border-top: 1px solid var(--border); padding-top: 8px; }
 #agent-app .ns-hint { color: var(--muted-foreground); }
+/* Our dropdowns (runtime-settings.tsx) replace the native Saved setup select and the free-text Model field. */
+#agent-app label:has(> #ns-profile), #agent-app label:has(> #ns-model) { display: none; }
+#agent-app .tb-field { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; font-size: 14px; }
+#agent-app .tb-field [data-slot="select-trigger"] { height: 40px; font-size: 16px; background: var(--background); color: var(--foreground); border-radius: 8px; }
 
 /* Assistants on this page: a plain list. */
 #agent-app .ns-agents { border: 0; padding: 0; background: transparent; }
