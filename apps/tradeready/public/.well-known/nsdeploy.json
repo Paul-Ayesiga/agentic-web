@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tradeready_network",
+      "front_man": "readiness_assessor",
+      "aliases": [
+        "tradeready_network",
+        "readiness_assessor"
+      ],
+      "url": "tradeready_network"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

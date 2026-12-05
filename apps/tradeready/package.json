@@ -1,0 +1,44 @@
+{
+  "name": "tradebridge-tradeready",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "network": "node ../../skills/agentify-website/scripts/build_network.mjs public/tradeready_network.hocon --manifest public/agent-manifest.json",
+    "network:check": "npm run network -- --check",
+    "build": "tsc -b && vite build",
+    "test": "pnpm build && node --test \"tests/*.test.mjs\"",
+    "serve": "node ../../skills/agentify-website/scripts/serve_site.mjs dist --host 127.0.0.1 --port 8084 --open-as tradeready.localhost",
+    "check:partner": "node ../../skills/agentify-website/scripts/check_partner.mjs http://127.0.0.1:8084/tradeready_network --origin http://127.0.0.1:8080",
+    "lint": "eslint",
+    "cf:deploy": "pnpm test && wrangler deploy"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "@tailwindcss/vite": "^4",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "eslint": "^10",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17",
+    "tailwindcss": "^4",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8",
+    "vite": "^8",
+    "wrangler": "^4.171.0"
+  },
+  "dependencies": {
+    "@tradebridge/ui": "workspace:*",
+    "lucide-react": "^1.77.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,41 @@
+// The actions this site shares with other agent sites, through its action bridge
+// (templates/bridge/bridge-actions.js, references/linking.md "Share reads").
+// The build names this file in bridge/agent-manifest.json. The bridge loads it in a hidden
+// frame on this site's origin, which has no page. Only names in the manifest's
+// "actions.agentTools" reach a partner's agents.
+// Both shared reads run tradeready-core.js on a fixed source catalogue: they hold no visitor
+// state and no personal data. get_tradeready_profile is not shared.
+import { definitions } from "../site-actions.js";
+
+/**
+ * Shares the readiness checklist and the source lookup with the listed partner sites.
+ */
+class BridgeActions {
+  /**
+   * The sites allowed to call these reads, as exact origins with the port. Never "*".
+   * http://127.0.0.1:8080 is TradeBridge Desk in local development, https://tradebridge-desk.tradebridge-logistics.workers.dev the hosted Desk.
+   */
+  static CALLERS = [
+    "http://127.0.0.1:8080",
+    "https://tradebridge-desk.tradebridge-logistics.workers.dev",
+  ];
+
+  /** The page actions shared here, by name. */
+  static SHARED = ["assess_readiness", "find_sources"];
+
+  /**
+   * Register the shared reads.
+   *
+   * :param actions: The runtime registry facade with a register(definition) method.
+   */
+  static registerActions(actions) {
+    for (const definition of definitions()) {
+      if (BridgeActions.SHARED.includes(definition.name)) {
+        actions.register({ ...definition, availability: "bridge", callerOrigins: BridgeActions.CALLERS });
+      }
+    }
+  }
+}
+
+// The bridge calls the module's registerActions export.
+export const registerActions = BridgeActions.registerActions;

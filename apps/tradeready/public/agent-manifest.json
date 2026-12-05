@@ -1,0 +1,77 @@
+{
+  "brand": "TradeBridge TradeReady Assistant",
+  "networks": [
+    {
+      "name": "tradeready_network",
+      "front_man": "readiness_assessor",
+      "hocon": "./tradeready_network.network.json",
+      "description": "A checklist of the documents and checks for moving coffee from Kampala to Nairobi or Mombasa, each line linked to its official source. Guidance only: not legal advice and no customs guarantee.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "What do I need to send 500 kg of green coffee to Nairobi?",
+        "I have an export licence and a phytosanitary certificate. What is still missing?",
+        "Where does the KEPHIS permit requirement come from?",
+        "Will my coffee clear customs in Kenya?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tradeready_network",
+    "front_man": "readiness_assessor",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#445cab"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tradeready_network",
+        "front_man": "readiness_assessor",
+        "aliases": [
+          "tradeready_network",
+          "readiness_assessor"
+        ],
+        "url": "tradeready_network"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_tradeready_profile",
+      "assess_readiness",
+      "find_sources"
+    ]
+  }
+}

@@ -24,7 +24,8 @@
   },
   "allowed_peers": [
     "https://tradebridge-logistics.tradebridge-logistics.workers.dev",
-    "https://tradebridge-buyers.tradebridge-logistics.workers.dev"
+    "https://tradebridge-buyers.tradebridge-logistics.workers.dev",
+    "https://tradebridge-tradeready.tradebridge-logistics.workers.dev"
   ],
   "peer_policy": {
     "mode": "closed",

@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, CircleAlertIcon, CircleCheckIcon, LockIcon, SendIcon, TruckIcon, UsersIcon } from "lucide-react"
+import { ArrowUpRightIcon, CircleAlertIcon, CircleCheckIcon, ClipboardCheckIcon, LockIcon, SendIcon, TruckIcon, UsersIcon } from "lucide-react"
 
 import { useIsDark } from "@tradebridge/ui/agent/theme"
 import { Button, buttonVariants } from "@tradebridge/ui/components/button"
@@ -14,7 +14,7 @@ import { PartnerFrame } from "./PartnerFrame"
 
 type Checked = ReturnType<typeof core.validateBrief>
 
-const ICONS: Record<string, typeof TruckIcon> = { logistics: TruckIcon, buyers: UsersIcon }
+const ICONS: Record<string, typeof TruckIcon> = { logistics: TruckIcon, buyers: UsersIcon, tradeready: ClipboardCheckIcon }
 const possessive = (name: string) => (name.endsWith("s") ? `${name}'` : `${name}'s`)
 
 /**
@@ -39,7 +39,7 @@ export function PartnerPanel({ checked, onAsk, results }: { checked: Checked; on
     )
   }
   const { brief } = checked
-  const links: Record<string, string> = { logistics: checked.estimateLink, buyers: checked.buyersLink }
+  const links: Record<string, string> = { logistics: checked.estimateLink, buyers: checked.buyersLink, tradeready: checked.tradereadyLink }
   return (
     <section aria-labelledby="partners-heading" className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-3">

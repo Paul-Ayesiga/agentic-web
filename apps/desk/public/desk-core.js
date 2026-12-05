@@ -61,24 +61,36 @@ export const PARTNERS = [
     ask: "Find buyers",
     question: "Find buyers for my trade brief and draft an RFQ for the best match.",
   },
+  {
+    id: "tradeready",
+    name: "TradeBridge TradeReady",
+    site: "https://tradebridge-tradeready.tradebridge-logistics.workers.dev/",
+    network: "https://tradebridge-tradeready.tradebridge-logistics.workers.dev/tradeready_network",
+    tool: "tradeready_network",
+    offers: "A checklist of the documents and checks to prepare, each line linked to an official Ugandan, Kenyan or EAC source, with unknowns marked. Guidance only, not legal advice",
+    ask: "Check my papers",
+    question: "Check which documents and checks my trade brief needs, with their official sources.",
+  },
 ];
 export const LOGISTICS = PARTNERS[0];
 export const BUYERS = PARTNERS[1];
+export const TRADEREADY = PARTNERS[2];
 /** What the visitor asks to hear from every partner at once. */
-export const ASK_ALL = "Ask every partner site about my trade brief: delivery prices and buyers.";
+export const ASK_ALL = "Ask every partner site about my trade brief: delivery prices, buyers and papers.";
 
 const CAPABILITIES = [
   "Keep one trade brief: where the coffee goes, what it is, how much, when it leaves and any extra care",
   "Check the brief and say what is missing or out of range",
   "Ask TradeBridge Logistics, a partner site, for illustrative delivery prices for the brief, after you agree",
   "Ask TradeBridge Buyer Exchange, a partner site, for fictional sample buyers that match the brief and a draft request for quotation, after you agree",
+  "Ask TradeBridge TradeReady, a partner site, for a document readiness checklist linked to official sources, after you agree",
 ];
 
 const CANNOT_DO = [
   "Contact buyers or send requests for quotes (TradeBridge Buyer Exchange's buyers are fictional, and its RFQs are drafts only)",
   "Take or make payments",
   "Book transport or clear customs (TradeBridge Logistics only gives illustrative estimates)",
-  "Give legal or customs advice",
+  "Give legal or customs advice (TradeBridge TradeReady's checklist is guidance only)",
 ];
 
 const BRIEF_KEY = "tradebridge-desk-brief";
@@ -114,6 +126,11 @@ export function buyersLink({ city, commodity, quantityKg, shipDate, handling, bu
   if (handling?.length) q.set("handling", handling.join(","));
   if (buyerId) q.set("buyerId", buyerId);
   return `${BUYERS.site}?${q}`;
+}
+
+/** TradeReady's page with this shipment filled in. The visitor answers its questions there; nothing else is sent. */
+export function tradereadyLink({ city, commodity, quantityKg, shipDate }) {
+  return `${TRADEREADY.site}?${new URLSearchParams({ destination: city, commodity, quantityKg: String(quantityKg), shipDate })}`;
 }
 
 /** The partner page's link with this shipment filled in, so the visitor sees the full estimate there. */
@@ -182,9 +199,11 @@ export function validateBrief(input, now = new Date()) {
     partnerRequests: {
       [LOGISTICS.tool]: `Estimate delivery: ${quantityKg} kg ${commodity.short}, Kampala to ${destination.city}, leaving ${input.shipDate}${extras}.`,
       [BUYERS.tool]: `Find demo buyers: ${quantityKg} kg ${commodity.short} delivered to ${destination.city}, leaving ${input.shipDate}. Draft an RFQ for the best match.`,
+      [TRADEREADY.tool]: `Readiness checklist: ${quantityKg} kg ${commodity.short}, Kampala to ${destination.city}, Kenya, leaving ${input.shipDate}.`,
     },
     estimateLink: estimateLink({ city: destination.city, commodity: commodity.id, weightKg: quantityKg, shipDate: input.shipDate, handling: handling.map((h) => h.id) }),
     buyersLink: buyersLink({ city: destination.city, commodity: commodity.id, quantityKg, shipDate: input.shipDate, handling: handling.map((h) => h.id) }),
+    tradereadyLink: tradereadyLink({ city: destination.city, commodity: commodity.id, quantityKg, shipDate: input.shipDate }),
   };
 }
 

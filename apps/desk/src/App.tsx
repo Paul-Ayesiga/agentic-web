@@ -31,6 +31,8 @@ const NAMES: ActivityNames = {
     tradebridge_logistics_assistant: "TradeBridge Logistics assistant",
     buyer_matcher: "Buyer Exchange's buyer matcher",
     rfq_preparer: "Buyer Exchange's RFQ preparer",
+    readiness_assessor: "TradeReady's readiness assessor",
+    source_research_agent: "TradeReady's source researcher",
   },
   actions: {
     website_get_desk_profile: () => "Read what the Desk offers and today's date",
@@ -42,6 +44,9 @@ const NAMES: ActivityNames = {
     website_get_buyer_exchange_profile: () => "Read what TradeBridge Buyer Exchange offers and today's date",
     website_search_buyers: (a) => `Matched sample buyers in ${text(a.destination) || "?"}`,
     website_draft_rfq: (a) => `Drafted an RFQ to ${text(a.buyerId) || "?"} (not sent)`,
+    website_get_tradeready_profile: () => "Read what TradeBridge TradeReady covers and today's date",
+    website_assess_readiness: (a) => `Built the document checklist for ${text(a.destination) || "?"}`,
+    website_find_sources: (a) => (a.itemId ? `Looked up the official sources for ${text(a.itemId)}` : "Read the official source catalogue"),
   },
   partners: Object.fromEntries(core.PARTNERS.map((p) => [p.tool, p.name])),
 }
@@ -72,6 +77,10 @@ function partnerPage(step: Step) {
   if (step.tool === "website_draft_rfq" || step.tool === "website_search_buyers") {
     const href = core.buyersLink({ city: text(a.destination), commodity: text(a.commodity), quantityKg: Number(a.quantityKg), shipDate: text(a.shipDate) || core.todayIso(), handling, buyerId: text(a.buyerId) })
     return <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>See it on TradeBridge Buyer Exchange <ArrowUpRightIcon aria-hidden className="size-4" /></a>
+  }
+  if (step.tool === "website_assess_readiness") {
+    const href = core.tradereadyLink({ city: text(a.destination), commodity: text(a.commodity), quantityKg: Number(a.quantityKg), shipDate: text(a.shipDate) })
+    return <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>See the checklist on TradeBridge TradeReady <ArrowUpRightIcon aria-hidden className="size-4" /></a>
   }
   return null
 }
@@ -208,7 +217,7 @@ export function App() {
       icon={WaypointsIcon}
       title="TradeBridge Desk"
       heading="What are you shipping?"
-      intro={<>Working for <span className="font-medium text-foreground">{core.BUSINESS.name}</span>, a fictional coffee co-op in Kampala. Describe a shipment, or ask partner sites for delivery prices and buyers for the brief. Each partner gets one short line, and only after you agree.</>}
+      intro={<>Working for <span className="font-medium text-foreground">{core.BUSINESS.name}</span>, a fictional coffee co-op in Kampala. Describe a shipment, or ask partner sites for delivery prices, buyers and a document checklist for the brief. Each partner gets one short line, and only after you agree.</>}
       suggestions={SUGGESTIONS}
       notice="Messages go to the AI provider you choose in Settings. Partner sites get only the one-line request you approve."
       banner={
