@@ -1,25 +1,22 @@
-import { memo, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
-import { siteBase } from "@/lib/core"
-
-// React port of the skill's templates/site.js. It boots the official runtime, unchanged,
-// in #agent-app. React renders that element and its slots once and never touches them
-// again: the runtime owns everything inside them.
-
-const GREETING = "Hello! Tell me where your coffee is going, how many bags, and when. I'll work out example prices from this demo's sample rates. I can't book transport, take payments or clear customs."
+// React port of the skill's templates/site.js. It boots the official runtime, unchanged, in #agent-app, which must
+// already hold the runtime's slots (header, chat, agents, settings). The runtime owns everything inside the slots.
 
 type Consent = "allow" | "always" | "decline"
-type Engine = {
+export type Engine = {
   mockLLM?: boolean
   byokKey?: string
   onConsent: ((info: unknown) => Promise<Consent | undefined>) | null
 }
-type Booted = { engine: Engine }
+/** The runtime's trace: an EventTarget that emits "event" with every span start, end and note of a turn. */
+export type Trace = EventTarget
+export type Booted = { engine: Engine; trace: Trace }
 
 // One boot per page. StrictMode runs effects twice in development; the runtime must not mount twice.
 let booting: Promise<Booted> | null = null
 
-function bootRuntime(): Promise<Booted> {
+function bootRuntime(siteBase: string): Promise<Booted> {
   booting ??= import(/* @vite-ignore */ new URL("runtime/index.js", siteBase).href).then(({ boot }) =>
     boot("#agent-app", {
       originUrl: siteBase,
@@ -27,12 +24,6 @@ function bootRuntime(): Promise<Booted> {
     }),
   )
   return booting
-}
-
-/** Replace the runtime's general first chat message with GREETING. */
-function greet() {
-  const first = document.querySelector("#ns-msgs .ns-msg.bot")
-  if (first) first.textContent = GREETING
 }
 
 /** Put focus back in the chat input when the consent card left it on the page body. */
@@ -57,28 +48,18 @@ function focusConsentCard() {
   title.focus()
 }
 
-/** The mount markup from templates/assistant-section.html. Memoised so React never re-renders it. */
-const RuntimeSlots = memo(function RuntimeSlots() {
-  return (
-    <div id="agent-app">
-      <div data-ns-slot="header" />
-      <div className="assistant-panels">
-        <div data-ns-slot="chat" />
-        <div data-ns-slot="agents" />
-      </div>
-      <div data-ns-slot="settings" />
-    </div>
-  )
-})
+export type RuntimeStatus = "loading" | "ready" | "failed"
 
-export function AgentMount() {
-  const [status, setStatus] = useState("Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.")
+/** Boots the runtime once #agent-app is in the page. The page must keep working when it fails. */
+export function useAgentRuntime(siteBase: string, onBoot?: (booted: Booted) => void): RuntimeStatus {
+  const [status, setStatus] = useState<RuntimeStatus>("loading")
 
   useEffect(() => {
     let live = true
-    bootRuntime().then(
-      ({ engine }) => {
+    bootRuntime(siteBase).then(
+      (booted) => {
         if (!live) return
+        const { engine } = booted
         const defaultConsent = engine.onConsent
         if (defaultConsent && !(defaultConsent as { wrapped?: boolean }).wrapped) {
           const consent = async (info: unknown) => {
@@ -90,26 +71,16 @@ export function AgentMount() {
           }
           engine.onConsent = Object.assign(consent, { wrapped: true })
         }
-        // Same test as the runtime's "API key required" badge in runtime/ui.js.
-        const needsKey = !engine.mockLLM && (!engine.byokKey || engine.byokKey === "demo")
-        setStatus(needsKey
-          ? "The assistant needs your AI provider key. Add it in AI model settings below."
-          : "Assistant connected to this page.")
-        if (!needsKey) greet()
+        onBoot?.(booted)
+        setStatus("ready")
       },
       (error) => {
-        // The page must keep working without the assistant.
         console.error("Assistant startup failed", error)
-        if (live) setStatus("The assistant could not load. You can still use the page directly.")
+        if (live) setStatus("failed")
       },
     )
     return () => { live = false }
-  }, [])
+  }, [siteBase, onBoot])
 
-  return (
-    <>
-      <p id="assistant-status" role="status" className="text-sm text-muted-foreground">{status}</p>
-      <RuntimeSlots />
-    </>
-  )
+  return status
 }

@@ -1,14 +1,13 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 
+import { startTheme } from "@tradebridge/ui/agent/theme"
+
 import "./index.css"
 import { App } from "./App"
 
-// Follow the system theme; the design system's tokens and the runtime's --ns-* both read .dark.
-const dark = window.matchMedia("(prefers-color-scheme: dark)")
-const applyTheme = () => document.documentElement.classList.toggle("dark", dark.matches)
-applyTheme()
-dark.addEventListener("change", applyTheme)
+// Light, dark or the device's choice; the design tokens and the runtime's --ns-* colours both read .dark.
+startTheme()
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

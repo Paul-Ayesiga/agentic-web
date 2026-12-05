@@ -1,14 +1,15 @@
-import { BotIcon, CircleXIcon, MessageCircleIcon, ShipIcon, TriangleAlertIcon } from "lucide-react"
-import { useCallback, useState } from "react"
+import { BotIcon, CircleHelpIcon, CircleXIcon, MapPinIcon, MessageCircleIcon, ShipIcon, TriangleAlertIcon, WalletIcon } from "lucide-react"
+import { useCallback } from "react"
 
 import { Alert, AlertDescription, AlertTitle } from "@tradebridge/ui/components/alert"
 import { Button } from "@tradebridge/ui/components/button"
+import { ASSISTANT_ID, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
+import { ThemeToggle } from "@tradebridge/ui/agent/theme-switch"
 import { Card, CardContent } from "@tradebridge/ui/components/card"
 import { CodeChip } from "@tradebridge/ui/kit/display/code-chip"
 import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
 import { cn } from "@tradebridge/ui/lib/utils"
 
-import { ASSISTANT_ID, AssistantPanel } from "@/agent/AssistantPanel"
 import { ShipmentForm } from "@/estimate/ShipmentForm"
 import { useShipment } from "@/estimate/useShipment"
 import { GenUIView } from "@/genui/registry"
@@ -16,20 +17,28 @@ import { core, siteBase } from "@/lib/core"
 
 const NETWORK_URL = new URL("tradebridge_logistics", siteBase).href
 
+const SUGGESTIONS: Suggestion[] = [
+  { text: "I want to send 20 bags of green coffee to Nairobi next Monday.", icon: MapPinIcon },
+  { text: "What is the cheapest way to send 1 tonne of roasted coffee to Mombasa?", icon: WalletIcon },
+  { text: "What can you not do for me?", icon: CircleHelpIcon },
+]
+
 export function App() {
   const shipment = useShipment()
-  const [assistantOpen, setAssistantOpen] = useState(false)
-  const openAssistant = () => setAssistantOpen(true)
+  const assistant = useAssistantLayout()
+  const assistantOpen = assistant.open
+  const { setOpen } = assistant
+  const openAssistant = () => setOpen(true)
   const closeAssistant = useCallback(() => {
-    setAssistantOpen(false)
+    setOpen(false)
     // The launcher renders again only after this update, so focus it on the next frame.
     requestAnimationFrame(() => document.getElementById("assistant-launcher")?.focus())
-  }, [])
+  }, [setOpen])
   const launcher = { "aria-expanded": assistantOpen, "aria-controls": ASSISTANT_ID, onClick: openAssistant }
 
   return (
-    // From lg the page makes room for the open assistant sheet (448px) instead of hiding under it.
-    <div className={cn("min-h-svh bg-surface-2 transition-[padding]", assistantOpen && "lg:pr-112")}>
+    // From lg the page makes room for the open assistant sheet (448px, or 768px widened) instead of hiding under it.
+    <div className={cn("min-h-svh bg-surface-2 transition-[padding]", assistantOpen && (assistant.wide ? "lg:pr-192" : "lg:pr-112"))}>
       <p role="note" className="flex items-center justify-center gap-2 bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning-foreground">
         <TriangleAlertIcon aria-hidden className="size-4 shrink-0" />
         {core.DEMO_NOTICE}
@@ -46,6 +55,7 @@ export function App() {
               <p className="text-xs text-muted-foreground">A demo for coffee sellers. Not a real transport company.</p>
             </div>
           </div>
+          <ThemeToggle />
         </div>
       </header>
 
@@ -101,7 +111,18 @@ export function App() {
           <BotIcon aria-hidden /> Ask in your own words
         </Button>
       )}
-      <AssistantPanel open={assistantOpen} onClose={closeAssistant} />
+      <AssistantPanel
+        open={assistantOpen}
+        onClose={closeAssistant}
+        wide={assistant.wide}
+        onWideChange={assistant.setWide}
+        siteBase={siteBase}
+        title="Ask the assistant"
+        heading="Where is your coffee going?"
+        intro="Tell me in your own words: where to, how many bags and when. I fill in the form and work out example prices from this demo's sample rates."
+        suggestions={SUGGESTIONS}
+        notice="Messages go to the AI provider you choose in Settings. The assistant can't book transport, take payments or clear customs."
+      />
     </div>
   )
 }

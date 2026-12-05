@@ -1,0 +1,105 @@
+/* ---- The official runtime's chat, styled for TradeBridge's assistant panel. ----
+   Only CSS: the runtime files stay unchanged. Unlayered, like the runtime's own injected CSS, so Tailwind's base layer
+   cannot reach it; every rule starts at #agent-app so it beats the runtime's class selectors. Colours are tokens, so
+   light and dark both follow `.dark`. */
+
+#agent-app {
+  --ns-font: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --ns-bg: var(--background);
+  --ns-fg: var(--foreground);
+  --ns-primary: var(--primary);
+  --ns-accent: var(--primary);
+  --ns-border: var(--border);
+  --ns-panelbg: var(--background);
+  --ns-msgbg: var(--muted);
+  --ns-muted: var(--muted-foreground);
+  --ns-user-bg: var(--primary);
+  --ns-user-fg: var(--primary-foreground);
+}
+
+/* Chat: no box. Messages scroll in the space left; the message box sits at the bottom. */
+#agent-app .tb-chat-slot { display: flex; flex-direction: column; min-height: 0; }
+#agent-app[data-started="true"] .tb-chat-slot { flex: 1 1 auto; }
+#agent-app[data-started="false"] #ns-msgs > .ns-msg:first-child { display: none; }
+#agent-app[data-started="false"] #ns-msgs { flex: 0 0 auto; padding: 0; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] > .ns-chat { height: 100%; min-height: 0; border: 0; border-radius: 0; background: transparent; }
+#agent-app .ns-msgs { padding: 16px; gap: 16px; }
+/* The welcome message is replaced by the panel's own welcome, so a new chat starts clean. */
+#agent-app #ns-msgs > .ns-msg:first-child { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; font-size: 15px; line-height: 1.55; }
+#agent-app .ns-msg.bot { background: transparent; padding: 0; max-width: 100%; }
+#agent-app .ns-msg.user { border-radius: 18px 18px 4px 18px; padding: 10px 14px; }
+
+/* The message box: one rounded field with a round send button. New chat lives in the panel header. */
+#agent-app .ns-inputbar {
+  flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 6px 6px 6px 16px;
+  border: 1px solid var(--input); border-radius: 24px; background: var(--card); box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+#agent-app .ns-inputbar:focus-within { border-color: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 25%, transparent); }
+#agent-app .ns-inputbar[data-turn-active="true"] { border-color: var(--primary); }
+#agent-app .ns-inputbar input.ns-input { flex: 1 1 auto; border: 0; padding: 8px 0; background: transparent; color: var(--foreground); font-size: 16px; outline: none; box-shadow: none; }
+#agent-app #ns-send {
+  position: relative; flex: 0 0 auto; width: 40px; height: 40px; padding: 0; border-radius: 9999px; font-size: 0;
+  background: var(--primary); color: var(--primary-foreground);
+}
+#agent-app #ns-send::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 19V5M5 12l7-7 7 7'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#agent-app #ns-send:disabled { opacity: 0.4; }
+#agent-app #ns-newchat { display: none; }
+#agent-app .ns-turn-status { padding: 0 16px; }
+#agent-app .ns-action-status { color: var(--muted-foreground); }
+
+/* Consent: a quiet notice in the conversation, not a card. */
+#agent-app .ns-consent { max-width: 100%; border: 0; border-left: 3px solid var(--warning); border-radius: 12px; background: var(--warning-soft); color: var(--foreground); padding: 12px 14px; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; margin-top: 8px; }
+#agent-app .ns-consent-actions button { white-space: nowrap; min-height: 36px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); }
+#agent-app .ns-consent-actions button.ghost { background: transparent; color: var(--foreground); border: 1px solid var(--input); }
+
+/* The runtime's in-chat forms and tables: flat, on the page colours. */
+#agent-app .ns-widget { max-width: 100%; border: 1px solid var(--border); border-top-width: 1px; border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: none; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label, #agent-app .ns-w-multi label, #agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-w-choice:disabled:hover { background: var(--surface-2); }
+#agent-app .ns-w-row input, #agent-app .ns-w-row select, #agent-app .ns-w-row textarea { background: var(--background); color: var(--foreground); border-color: var(--input); font-size: 16px; }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app button { margin: 0; }
+
+/* Settings view: the runtime's AI settings sit in a <details> the panel opens; its summary is the section heading. */
+#agent-app .tb-ai-settings > summary { display: none; }
+#agent-app .tb-ai-settings.ns-settings { border: 0; font-size: 14px; }
+#agent-app .ns-settings-body { padding: 0; gap: 12px; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-settings-body input:not([type="checkbox"]):not([type="radio"]), #agent-app .ns-settings-body select {
+  width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--input); border-radius: 8px;
+  background: var(--background); color: var(--foreground); font-size: 16px;
+}
+#agent-app .ns-settings-body button { min-height: 36px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); }
+#agent-app .ns-settings-body button.ghost { background: transparent; color: var(--foreground); border: 1px solid var(--input); }
+#agent-app .ns-settings-advanced { border-top: 1px solid var(--border); padding-top: 8px; }
+#agent-app .ns-hint { color: var(--muted-foreground); }
+
+/* Assistants on this page: a plain list. */
+#agent-app .ns-agents { border: 0; padding: 0; background: transparent; }
+#agent-app .ns-agents > h3 { display: none; }
+#agent-app .ns-anode { background: var(--card); border-color: var(--border); color: var(--foreground); }
+#agent-app .ns-anode.done .ns-adot { background: var(--success); }
+
+/* Technical details: the runtime's header row (brand, model check, Developer view). */
+#agent-app .ns-header { flex-wrap: wrap; gap: 8px; padding: 0; border: 0; background: transparent; }
+#agent-app .ns-title { font-size: 14px; font-weight: 600; }
+#agent-app .ns-llmbadge { margin-left: 0; }
+#agent-app .ns-devtoggle { min-height: 32px; color: var(--foreground); }
+#agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
+
+body > dialog h2 { margin: 0 0 12px; font: 600 1.25em var(--font-sans); }
+body > dialog button { margin-right: 8px; }
+
+@media (min-width: 640px) {
+  #agent-app .ns-settings-body input:not([type="checkbox"]):not([type="radio"]), #agent-app .ns-settings-body select { font-size: 14px; }
+}

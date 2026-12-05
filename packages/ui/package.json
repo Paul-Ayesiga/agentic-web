@@ -40,6 +40,11 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./kit/date-picker/dates": "./src/kit/date-picker/dates.ts",
-    "./kit/*": "./src/kit/*.tsx"
+    "./kit/*": "./src/kit/*.tsx",
+    "./agent.css": "./src/agent/agent.css",
+    "./agent/theme": "./src/agent/theme.ts",
+    "./agent/runtime-chat": "./src/agent/runtime-chat.ts",
+    "./agent/agent-runtime": "./src/agent/agent-runtime.ts",
+    "./agent/*": "./src/agent/*.tsx"
   }
 }
