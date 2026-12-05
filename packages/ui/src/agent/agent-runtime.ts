@@ -3,7 +3,7 @@ import { useEffect, useState } from "react"
 // React port of the skill's templates/site.js. It boots the official runtime, unchanged, in #agent-app, which must
 // already hold the runtime's slots (header, chat, agents, settings). The runtime owns everything inside the slots.
 
-type Consent = "allow" | "always" | "decline"
+export type Consent = "allow" | "always" | "decline"
 export type Engine = {
   mockLLM?: boolean
   byokKey?: string
@@ -12,6 +12,15 @@ export type Engine = {
 /** The runtime's trace: an EventTarget that emits "event" with every span start, end and note of a turn. */
 export type Trace = EventTarget
 export type Booted = { engine: Engine; trace: Trace }
+
+/** What the runtime's consent card asks: kind "network" for a partner site, "mcp" for a tool server. */
+export type ConsentInfo = { kind?: string; phase?: string; peerLabel?: string; peerOrigin?: string; requestText?: string }
+/** Sent on window when the consent card appears ("asked") and when the visitor answers ("answered"). The runtime's
+ * trace records only a decline, so the page's activity view learns of an allowed call from this. */
+export const CONSENT_EVENT = "tradebridge:consent"
+export type ConsentDetail = { id: number; phase: "asked" | "answered"; info: ConsentInfo; decision?: Consent }
+let consentSeq = 0
+const announce = (detail: ConsentDetail) => window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail }))
 
 // One boot per page. StrictMode runs effects twice in development; the runtime must not mount twice.
 let booting: Promise<Booted> | null = null
@@ -63,9 +72,13 @@ export function useAgentRuntime(siteBase: string, onBoot?: (booted: Booted) => v
         const defaultConsent = engine.onConsent
         if (defaultConsent && !(defaultConsent as { wrapped?: boolean }).wrapped) {
           const consent = async (info: unknown) => {
+            const id = ++consentSeq
+            const asked = (info ?? {}) as ConsentInfo
+            announce({ id, phase: "asked", info: asked })
             const answer = defaultConsent(info)
             focusConsentCard()
             const decision = await answer
+            announce({ id, phase: "answered", info: asked, decision })
             keepFocusInChat()
             return decision
           }

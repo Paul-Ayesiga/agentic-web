@@ -1,0 +1,79 @@
+{
+  "brand": "Nile Bean Co-op Assistant",
+  "networks": [
+    {
+      "name": "tradebridge_sme",
+      "front_man": "tradebridge_sme_assistant",
+      "hocon": "./tradebridge_sme.network.json",
+      "description": "Review a fictional coffee co-operative's buyer orders and ask the partner site TradeBridge Logistics for illustrative delivery prices, with your consent.",
+      "tags": [
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Which orders still need a delivery price?",
+        "Get delivery prices for order NB-1042 from TradeBridge Logistics.",
+        "What would it cost to send order NB-1045 to Mombasa, and which option is fastest?",
+        "Can you invoice Savanna Roasters and book the truck for me?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8082"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers only after the visitor agrees on a card."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tradebridge_sme",
+    "front_man": "tradebridge_sme_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#445cab"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tradebridge_sme",
+        "front_man": "tradebridge_sme_assistant",
+        "aliases": [
+          "tradebridge_sme",
+          "tradebridge_sme_assistant"
+        ],
+        "url": "tradebridge_sme"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_business_profile",
+      "list_orders",
+      "get_order"
+    ]
+  }
+}

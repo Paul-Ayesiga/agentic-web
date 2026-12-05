@@ -31,6 +31,29 @@ function initialInput(): ShipmentInput {
   }
 }
 
+/**
+ * A shipment passed in the page's link, as a partner site's "See the full estimate" sends it:
+ * ?destination=Nairobi&commodity=green_coffee&weightKg=1200&shipDate=2026-12-08&handling=moisture_protection
+ * It only fills the form. The core checks it like anything typed and refuses what it cannot estimate.
+ */
+function fromLink(input: ShipmentInput): ShipmentInput {
+  const q = new URLSearchParams(location.search)
+  const city = q.get("destination")?.split(",")[0]?.trim().toLowerCase()
+  const destination = core.DESTINATION_CITIES.find((d) => d.toLowerCase().startsWith(`${city},`))
+  const kg = Number(q.get("weightKg"))
+  const weight = Number.isFinite(kg) && kg > 0
+    ? (Number.isInteger(kg / BAG_KG) ? { weight: String(kg / BAG_KG), weightUnit: "bags" as const } : { weight: String(kg), weightUnit: "kg" as const })
+    : {}
+  return {
+    ...input,
+    ...(destination && { destination }),
+    ...(q.get("commodity") && { commodity: q.get("commodity")! }),
+    ...weight,
+    ...(q.get("shipDate") && { shipDate: q.get("shipDate")! }),
+    ...(q.has("handling") && { handling: q.getAll("handling").flatMap((h) => h.split(",")).filter(Boolean) }),
+  }
+}
+
 /** The weight in kilograms, as the core takes it. Empty stays NaN, so the core refuses it with its own message. */
 export function weightKg(input: ShipmentInput) {
   const typed = input.weight.trim()
@@ -49,7 +72,7 @@ function toArgs(input: ShipmentInput) {
  * action's exact result until the visitor changes something.
  */
 export function useShipment() {
-  const [input, setInput] = useState(initialInput)
+  const [input, setInput] = useState(() => fromLink(initialInput()))
   const [fromAssistant, setFromAssistant] = useState<unknown>(null)
   const [assistantRefusal, setAssistantRefusal] = useState<Refusal | null>(null)
   const estimate = useMemo(() => core.estimateRouteQuote(toArgs(input)), [input])
