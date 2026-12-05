@@ -1,3 +1,47 @@
 @import "@tradebridge/ui/globals.css";
 
 @import "@tradebridge/ui/agent.css";
+
+/* The Trade Dossier's PDF: the browser prints only the dossier's print copy (src/dossier/Dossier.tsx). */
+#dossier-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 18mm 14mm;
+    /* On every page, as the plan asks of exported PDFs; the same words as DEMO_NOTICE in desk-core.js. */
+    @top-center {
+      content: "FICTIONAL DEMO BUSINESS — SAMPLE DATA, NOTHING IS BOOKED OR SENT · Illustrative prices · Fictional buyers · Guidance only, not legal advice";
+      font: 600 8pt system-ui, sans-serif;
+    }
+    @bottom-right {
+      content: "TradeBridge Trade Dossier · page " counter(page) " of " counter(pages);
+      font: 8pt system-ui, sans-serif;
+    }
+  }
+
+  body > :not(#dossier-print) {
+    display: none !important;
+  }
+
+  #dossier-print {
+    display: block;
+  }
+
+  /* Readable on paper whichever theme the page uses. */
+  #dossier-print,
+  #dossier-print * {
+    color: #000 !important;
+    background: transparent !important;
+  }
+
+  #dossier-print li,
+  #dossier-print tr {
+    break-inside: avoid;
+  }
+
+  #dossier-print h3 {
+    break-after: avoid;
+  }
+}

@@ -47,6 +47,7 @@
     "./agent/agent-runtime": "./src/agent/agent-runtime.ts",
     "./agent/activity": "./src/agent/activity.ts",
     "./agent/record": "./src/agent/record.ts",
+    "./agent/embed-card": "./src/agent/embed-card.ts",
     "./agent/*": "./src/agent/*.tsx"
   }
 }

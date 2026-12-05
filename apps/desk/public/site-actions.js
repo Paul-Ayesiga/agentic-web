@@ -3,12 +3,13 @@
 // "actions.agentTools" become model tools, called website_<name>.
 // The rules live in desk-core.js, which the React page imports by the same URL.
 import { COMMODITIES, DESTINATIONS, HANDLING, MAX_KG, getDeskProfile, getTradeBrief, validateBrief } from "./desk-core.js";
+import { composeDossier } from "./dossier-core.js";
 
 /** The event the React page listens to, so it shows what the action really returned. */
 export const RESULT_EVENT = "tradebridge:action-result";
 
 /**
- * Describes the Desk's operations as actions the agents can call. All three only read: they change nothing anywhere.
+ * Describes the Desk's operations as actions the agents can call. All four only read: they change nothing anywhere.
  * The page shows a checked brief in its form when validate_trade_brief returns one, as the visitor's own edit would.
  * This site shares none of them with other sites.
  */
@@ -25,7 +26,7 @@ class SiteActions {
   }
 
   /**
-   * The three read actions.
+   * The four read actions.
    *
    * :return: The action definitions.
    */
@@ -63,6 +64,13 @@ class SiteActions {
           },
         },
         execute: SiteActions.publishing("validate_trade_brief", (args) => validateBrief(args)),
+      },
+      {
+        name: "get_trade_dossier",
+        description: "Read the Trade Dossier for the brief on the page: the checked brief; each partner's result for it as that partner's own page computed it (state ready, not_asked or other_brief); the draft RFQ and whether the visitor reviewed it; and flags (unknown, risk, missing, assumption), each with where it came from and any official sources. Composed by fixed rules in this browser. Changes nothing.",
+        effect: "read",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        execute: SiteActions.publishing("get_trade_dossier", () => composeDossier()),
       },
     ];
   }

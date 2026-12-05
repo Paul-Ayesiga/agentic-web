@@ -86,7 +86,7 @@ export function PartnerPanel({ checked, onAsk, results }: { checked: Checked; on
             {result && (
               <div className="flex flex-col gap-2 pt-2">
                 <p className="text-sm text-muted-foreground">Shown by {possessive(partner.name)} own page, from exactly what its assistant ran for this brief.</p>
-                <PartnerFrame src={`${result}&view=card&theme=${dark ? "dark" : "light"}`} title={`${partner.name} result`} />
+                <PartnerFrame src={`${result}&view=card&theme=${dark ? "dark" : "light"}`} title={`${partner.name} result`} partnerId={partner.id} />
               </div>
             )}
           </div>

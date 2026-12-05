@@ -5,12 +5,13 @@
       "name": "tradebridge_desk",
       "front_man": "tradebridge_coordinator",
       "hocon": "./tradebridge_desk.network.json",
-      "description": "Plan a fictional coffee co-operative's shipment from Kampala: keep a checked trade brief and, with your consent, ask partner sites for illustrative delivery prices and fictional sample buyers with a draft request for quotation.",
+      "description": "Plan a fictional coffee co-operative's shipment from Kampala: keep a checked trade brief and, with your consent, ask partner sites for illustrative delivery prices, fictional sample buyers with a draft request for quotation and a sourced document checklist, then compose a Trade Dossier.",
       "tags": [
         "agentified-website"
       ],
       "sample_queries": [
-        "Ask every partner site about my trade brief: delivery prices and buyers.",
+        "Ask every partner site about my trade brief: delivery prices, buyers and papers.",
+        "Put my Trade Dossier together: what is still unknown or risky?",
         "I want to send 800 kg of green coffee to Mombasa next Friday, kept dry.",
         "Is my trade brief ready, and what would go to the partner sites?",
         "Can you book the truck and send the RFQ to the buyer?"
@@ -75,7 +76,8 @@
     "agentTools": [
       "get_desk_profile",
       "get_trade_brief",
-      "validate_trade_brief"
+      "validate_trade_brief",
+      "get_trade_dossier"
     ]
   }
 }

@@ -19,7 +19,8 @@ Open the site, open **Settings → AI model** in the assistant, and connect a pr
 `pnpm test` builds the site and runs these tests:
 
 - the brief's rules;
-- the agent network with the real runtime and a scripted model, including the coordinator's hand-off to `trade_brief_agent`;
+- the Trade Dossier's rules (`tests/dossier.test.mjs`), fed the partners' real results from their own cores: wrong shapes refused, results for another brief not used, unknowns kept with their sources, RFQ edits applied only to the same draft;
+- the agent network with the real runtime and a scripted model, including the coordinator's hand-offs to `trade_brief_agent` and `dossier_composer`;
 - the published artifacts;
 - the record link;
 - the conformance cases in `tests/conformance.test.mjs`:
@@ -35,12 +36,13 @@ Open the site, open **Settings → AI model** in the assistant, and connect a pr
 
 ## The agent network
 
-`public/tradebridge_desk.hocon` builds the network `tradebridge_desk`, which has two agents:
+`public/tradebridge_desk.hocon` builds the network `tradebridge_desk`, which has three agents:
 
 - **`tradebridge_coordinator`** (front) talks to the visitor. It reads the brief and asks the partner networks: Logistics for delivery prices, Buyer Exchange for buyers and a draft RFQ, TradeReady for a document checklist, or all three when the visitor asks for everything (**Ask all partner sites**). It hands work on the brief to the trade brief agent.
 - **`trade_brief_agent`** reads the brief and turns the visitor's words into fields. It works out dates such as "next Friday" from today's date in East Africa Time and turns bags into kg. It checks the result once with `validate_trade_brief`. A valid result fills in the form, and the brief shows **Filled in by the assistant**.
+- **`dossier_composer`** reads the Trade Dossier once with `get_trade_dossier` and reports each part's state and the flags, unknowns first. It never settles an unknown itself.
 
-The site actions are all local reads: `get_desk_profile`, `get_trade_brief` and `validate_trade_brief`. `public/desk-core.js` holds the brief's rules. The page, the actions and the tests share it, so they cannot disagree. A brief with problems gets every issue back at once.
+The site actions are all local reads: `get_desk_profile`, `get_trade_brief`, `validate_trade_brief` and `get_trade_dossier`. `public/desk-core.js` holds the brief's rules. The page, the actions and the tests share it, so they cannot disagree. A brief with problems gets every issue back at once.
 
 **Partners** are a list (`PARTNERS` in `desk-core.js`). Each partner is also listed in the .hocon's tools and `link_labels`, and in `allowed_peers` in `agent-manifest.json`. Adding a partner means one entry in each of those three places, plus a request line in `validateBrief`.
 
@@ -61,7 +63,8 @@ The site actions are all local reads: `get_desk_profile`, `get_trade_brief` and 
 - **Writes:** none. The partner shares no writes, and nothing is booked or paid.
 - **Partner results:** the chat gets only the partner's text answer. Once a partner's agent has run for this brief, the **Partners** tab shows that partner's own card: Logistics' estimate, Buyer Exchange's matches and RFQ draft, or TradeReady's checklist.
   - The partner's own page (`?view=card`) renders the card in a frame, from the exact arguments its agent ran with, by its own rules. The Desk never works out or restates a price or a match.
-  - The frame tells this page only its height, and this page accepts that only from the partner's origin.
+  - The frame tells this page its height and the result it shows. This page accepts them only from the partner's origin and that frame, and keeps a result only after `dossier-core.js` checks its shape.
+  - Frames load even in a hidden tab, so the Dossier gets every result.
   - **Open the site** opens the partner's full page with the shipment filled in.
 - **Consent modes** (Settings, "Contacting other sites"):
   - **Ask every time** (the default) shows the card for each partner call.
@@ -73,7 +76,34 @@ The site actions are all local reads: `get_desk_profile`, `get_trade_brief` and 
   - The record holds the request, the partner's steps and its answer, never the visitor's question.
   - Browsers never send that part of an address to a server, so the partner's page shows the record only in the visitor's browser. That page says it cannot verify the record.
 
+## The Trade Dossier
+
+The **Dossier** tab brings together, for the brief on the page:
+
+- the checked brief, with the private value (it is never sent);
+- each partner's result, as that partner's own card computed it: delivery options (**Illustrative**), buyer matches (**Demo: fictional buyers**) and the readiness checklist (**Guidance only**), each with its source site, version and time;
+- the draft RFQ, which the visitor can edit and mark **Reviewed by you**. It is never sent; neither the Desk nor Buyer Exchange can send it;
+- unknowns, risks and assumptions;
+- which sites contributed, from the runtime's trace in this browser.
+
+`public/dossier-core.js` composes it by fixed rules; no AI writes any of it.
+
+- **Partner results.** Each partner's result is checked field by field and refused if anything is unexpected, such as a buyer not marked as a demo record, a source that is not https, or an unknown status.
+- **Other briefs.** A result for another brief (city, coffee, kg or date) is shown as such and not used.
+- **The flags:**
+  - each partner's own assumptions and caveats, word for word;
+  - TradeReady's unknown and to-check lines, with their official sources;
+  - RFQ placeholders still to fill;
+  - lines that need the visitor's answer, against the days until the lot leaves;
+  - the private value compared with the USD 2,000 limit that TradeReady's certificate-of-origin line names, citing that line's sources.
+- **What is missing.** A partner not yet asked shows as missing, never filled in.
+
+**Export PDF** uses the browser's print dialog ("Save as PDF"). Only the dossier prints, with the demo notice and page numbers on every page (`src/index.css`). Partner results and RFQ edits stay in this browser (localStorage); **Clear results** forgets them.
+
 ## Differences from the plan, so far
 
 - **A full-page chat with a workspace instead of a navigation shell.** The plan suggests a React shell with navigation. The Desk puts the conversation first and the brief, partners and trace in one tabbed workspace.
-- **Not yet built:** approving or editing an RFQ draft, `dossier_composer`, and the Trade Dossier and PDF export. They are scheduled with the Dossier phase. Approving an RFQ will mean accepting it into the Dossier; nothing is ever sent to a buyer.
+- **The Dossier is composed by rules, not by an agent.** The plan's `dossier_composer` combines the results. Here the page composes the Dossier by fixed rules, so no model can drop an unknown or soften a risk. `dossier_composer` reads it and reports on it.
+- **Partner results come from the partners' own cards.** The runtime keeps only the first 240 characters of a partner's result. So the Desk takes each result from that partner's own card frame, which computes it from the exact arguments its agent ran with.
+- **The checklist in the Dossier has no answers.** The visitor answers TradeReady's questions on TradeReady's own page, and those answers stay on that site.
+- **PDF through the browser's print dialog,** as the plan allows ("a normal React button may own the local PDF export").

@@ -47,5 +47,5 @@ The TradeBridge Desk calls this network after the visitor agrees on its consent 
 
 - `public/bridge/bridge-actions.js` shares `search_buyers` and `draft_rfq` with exactly two callers: `https://tradebridge-desk.tradebridge-logistics.workers.dev` and `http://127.0.0.1:8080`.
 - The network runs in the visitor's browser on the visitor's AI key. The shared reads run in a hidden frame on this site's origin.
-- `?view=card` renders the matches and the draft for the Desk to show in a frame, from the exact arguments its agent ran with. The frame tells its parent only its height.
+- `?view=card` renders the matches and the draft for the Desk to show in a frame, from the exact arguments its agent ran with. The frame tells only the page that embeds it (the referrer's origin) its height and the result it shows, for that page's Trade Dossier. That result is this site's own action result for the link's arguments: demo or catalogue data, never visitor state.
 - This site calls no other site (`allowed_peers` is empty).

@@ -1,4 +1,4 @@
-import { ArrowUpRightIcon, BotIcon, CircleHelpIcon, ClipboardListIcon, FileSearchIcon, PanelRightCloseIcon, PanelRightOpenIcon, RotateCcwIcon, SendIcon, TriangleAlertIcon, UsersIcon, WaypointsIcon, XIcon } from "lucide-react"
+import { ArrowUpRightIcon, BotIcon, CircleHelpIcon, ClipboardListIcon, FileSearchIcon, FileTextIcon, PanelRightCloseIcon, PanelRightOpenIcon, RotateCcwIcon, SendIcon, TriangleAlertIcon, WaypointsIcon, XIcon } from "lucide-react"
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 
 import { ActivityLog, useActivity, type ActivityNames, type Step, type Turn } from "@tradebridge/ui/agent/activity"
@@ -13,6 +13,7 @@ import { StatusBadge } from "@tradebridge/ui/kit/status-badge"
 import { cn } from "@tradebridge/ui/lib/utils"
 
 import { BriefForm } from "@/brief/BriefForm"
+import { DossierPanel } from "@/dossier/Dossier"
 import { useBrief } from "@/brief/useBrief"
 import { core, siteBase } from "@/lib/core"
 import { PartnerPanel } from "@/partners/PartnerPanel"
@@ -33,10 +34,12 @@ const NAMES: ActivityNames = {
     rfq_preparer: "Buyer Exchange's RFQ preparer",
     readiness_assessor: "TradeReady's readiness assessor",
     source_research_agent: "TradeReady's source researcher",
+    dossier_composer: "Dossier composer",
   },
   actions: {
     website_get_desk_profile: () => "Read what the Desk offers and today's date",
     website_get_trade_brief: () => "Read the trade brief",
+    website_get_trade_dossier: () => "Read the Trade Dossier",
     website_validate_trade_brief: (a) => `Checked a brief: ${text(a.quantityKg) || String(a.quantityKg ?? "?")} kg to ${text(a.destination) || "?"}`,
     website_get_logistics_profile: () => "Read what TradeBridge Logistics offers and today's date",
     website_get_route_catalog: () => "Read the route catalogue",
@@ -51,10 +54,11 @@ const NAMES: ActivityNames = {
   partners: Object.fromEntries(core.PARTNERS.map((p) => [p.tool, p.name])),
 }
 
+const DOSSIER_QUESTION = "Put my Trade Dossier together: what is still unknown or risky?"
 const SUGGESTIONS: Suggestion[] = [
   { text: core.ASK_ALL, icon: SendIcon },
   { text: "Make it 800 kg to Mombasa next Friday, kept dry.", icon: ClipboardListIcon },
-  { text: core.BUYERS.question, icon: UsersIcon },
+  { text: DOSSIER_QUESTION, icon: FileTextIcon },
   { text: "What can you not do for me?", icon: CircleHelpIcon },
 ]
 
@@ -122,10 +126,11 @@ function download() {
   URL.revokeObjectURL(url)
 }
 
-type Tab = "brief" | "partners" | "activity"
+type Tab = "brief" | "partners" | "dossier" | "activity"
 const TABS: { id: Tab; label: string }[] = [
   { id: "brief", label: "Brief" },
   { id: "partners", label: "Partners" },
+  { id: "dossier", label: "Dossier" },
   { id: "activity", label: "Activity" },
 ]
 
@@ -217,7 +222,7 @@ export function App() {
       icon={WaypointsIcon}
       title="TradeBridge Desk"
       heading="What are you shipping?"
-      intro={<>Working for <span className="font-medium text-foreground">{core.BUSINESS.name}</span>, a fictional coffee co-op in Kampala. Describe a shipment, or ask partner sites for delivery prices, buyers and a document checklist for the brief. Each partner gets one short line, and only after you agree.</>}
+      intro={<>Working for <span className="font-medium text-foreground">{core.BUSINESS.name}</span>, a fictional coffee co-op in Kampala. Describe a shipment, or ask partner sites for delivery prices, buyers and a document checklist for the brief, then export it all as a Trade Dossier. Each partner gets one short line, and only after you agree.</>}
       suggestions={SUGGESTIONS}
       notice="Messages go to the AI provider you choose in Settings. Partner sites get only the one-line request you approve."
       banner={
@@ -249,6 +254,7 @@ export function App() {
               </section>
             ),
             partners: <PartnerPanel checked={brief.checked} onAsk={ask} results={results} />,
+            dossier: <DossierPanel turns={turns} siteNames={SITE_NAMES} />,
             activity: (
               <section aria-labelledby="activity-heading" aria-live="polite" className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">
