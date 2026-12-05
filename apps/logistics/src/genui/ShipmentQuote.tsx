@@ -20,8 +20,29 @@ function NoteList({ title, lines }: { title: string; lines: string[] }) {
   )
 }
 
-/** The GenUI shipment_quote component: a validated estimate_route_quote result, as a plain answer first. */
-export function ShipmentQuote({ data }: { data: Quote }) {
+/** One option as a single row: for the compact card a partner page embeds. */
+function OptionRow({ option, currency, tags }: { option: Quote["options"][number]; currency: string; tags: string[] }) {
+  return (
+    <li className="flex items-start justify-between gap-4 py-3">
+      <div className="min-w-0">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-medium">
+          {option.name}
+          {tags.map((tag) => <span key={tag} className="rounded-md bg-success-soft px-1.5 py-0.5 text-xs font-medium text-success-foreground">{tag}</span>)}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          {option.transitDays.min} to {option.transitDays.max} days · arrives {formatDate(option.estimatedArrival.earliest.date)} to {formatDate(option.estimatedArrival.latest.date)}
+        </p>
+      </div>
+      <Money minor={option.totalMinor} currency={currency} className="shrink-0 font-semibold" />
+    </li>
+  )
+}
+
+/**
+ * The GenUI shipment_quote component: a validated estimate_route_quote result, as a plain answer first.
+ * `compact` keeps one row per option and folds the notes away, for a partner page that embeds it.
+ */
+export function ShipmentQuote({ data, compact = false }: { data: Quote; compact?: boolean }) {
   const { request, currency, options } = data
   const cheapest = options[0]!
   const fastest = options.reduce((best, o) => (o.transitDays.min < best.transitDays.min ? o : best))
@@ -45,12 +66,21 @@ export function ShipmentQuote({ data }: { data: Quote }) {
 
         <section aria-labelledby="all-options" className="flex flex-col gap-4">
           <h3 id="all-options" className="text-lg font-semibold">All options, cheapest first</h3>
-          <ul className="flex flex-col gap-4">
-            {options.map((option) => (
-              <QuoteOption key={option.serviceId} option={option} currency={currency}
-                cheapest={options.length > 1 && option === cheapest} fastest={options.length > 1 && option === fastest} />
-            ))}
-          </ul>
+          {compact ? (
+            <ul className="flex flex-col divide-y">
+              {options.map((option) => (
+                <OptionRow key={option.serviceId} option={option} currency={currency}
+                  tags={options.length > 1 ? [option === cheapest && "Cheapest", option === fastest && "Fastest"].filter((t): t is string => !!t) : []} />
+              ))}
+            </ul>
+          ) : (
+            <ul className="flex flex-col gap-4">
+              {options.map((option) => (
+                <QuoteOption key={option.serviceId} option={option} currency={currency}
+                  cheapest={options.length > 1 && option === cheapest} fastest={options.length > 1 && option === fastest} />
+              ))}
+            </ul>
+          )}
           {data.unavailableOptions.length > 0 && (
             <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground" aria-label="Options that cannot carry this shipment">
               {data.unavailableOptions.map((option) => (
@@ -63,10 +93,20 @@ export function ShipmentQuote({ data }: { data: Quote }) {
           )}
         </section>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <NoteList title="This price does not include" lines={data.exclusions} />
-          <NoteList title="This estimate assumes" lines={data.assumptions} />
-        </div>
+        {compact ? (
+          <details className="text-sm">
+            <summary className="cursor-pointer font-medium">What this price includes and leaves out</summary>
+            <div className="mt-3 grid gap-6 sm:grid-cols-2">
+              <NoteList title="This price does not include" lines={data.exclusions} />
+              <NoteList title="This estimate assumes" lines={data.assumptions} />
+            </div>
+          </details>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2">
+            <NoteList title="This price does not include" lines={data.exclusions} />
+            <NoteList title="This estimate assumes" lines={data.assumptions} />
+          </div>
+        )}
       </CardContent>
       <CardFooter className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <span className="font-semibold text-warning-foreground">{data.notice}</span>

@@ -1,7 +1,7 @@
 import { ArrowUpRightIcon, BotIcon, CircleHelpIcon, CoffeeIcon, ListIcon, ShieldCheckIcon, TriangleAlertIcon, TruckIcon, WorkflowIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
-import { ActivityLog, useActivity, type ActivityNames, type Step } from "@tradebridge/ui/agent/activity"
+import { ActivityLog, useActivity, type ActivityNames, type Step, type Turn } from "@tradebridge/ui/agent/activity"
 import { ActivityView } from "@tradebridge/ui/agent/activity-view"
 import type { Booted } from "@tradebridge/ui/agent/agent-runtime"
 import { ASSISTANT_ID, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
@@ -11,7 +11,7 @@ import { Button } from "@tradebridge/ui/components/button"
 import { cn } from "@tradebridge/ui/lib/utils"
 
 import { core, RESULT_EVENT, siteBase } from "@/lib/core"
-import { OrderDetail, OrderList } from "@/orders/Orders"
+import { OrderDetail, OrderList, type Order } from "@/orders/Orders"
 
 const LOGISTICS_HOST = new URL(core.LOGISTICS.site).host
 const SITE_NAMES = { [location.host]: "Nile Bean Co-op (this site)", [LOGISTICS_HOST]: core.LOGISTICS.name }
@@ -42,6 +42,19 @@ const STEPS = [
   { icon: ShieldCheckIcon, title: "You agree first", text: "The assistant shows the one line it would send, and asks before contacting the partner." },
   { icon: WorkflowIcon, title: "Two sites' agents work together", text: "TradeBridge Logistics' own agent prices it in your browser. Every step shows below." },
 ]
+
+/** The arguments of the partner's latest successful estimate for this order, if its agent made one. */
+function estimateFor(order: Order, turns: Turn[]) {
+  for (const turn of [...turns].reverse()) {
+    for (const step of [...turn.steps].reverse()) {
+      const a = step.args
+      if (step.tool !== "website_estimate_route_quote" || step.status !== "done" || !a) continue
+      if (Number(a.weightKg) === order.weightKg && text(a.shipDate) === order.shipDate.date && text(a.commodity) === order.commodity
+        && text(a.destination).toLowerCase().startsWith(order.destination.city.toLowerCase())) return a
+    }
+  }
+  return undefined
+}
 
 // One log per page, made when the runtime boots (StrictMode runs effects twice in development).
 let booted: Booted | null = null
@@ -150,8 +163,8 @@ export function App() {
         <section aria-labelledby="orders-heading" className="flex flex-col gap-4">
           <h2 id="orders-heading" className="font-heading text-xl font-bold">Orders waiting for a delivery price</h2>
           <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            <OrderList orders={orders} selected={order.id} onSelect={setSelected} />
-            <OrderDetail order={order} onAsk={askForPrices} />
+            <OrderList orders={orders} selected={order.id} onSelect={setSelected} priced={orders.filter((o) => estimateFor(o, turns)).map((o) => o.id)} />
+            <OrderDetail order={order} onAsk={askForPrices} estimate={estimateFor(order, turns)} />
           </div>
         </section>
 

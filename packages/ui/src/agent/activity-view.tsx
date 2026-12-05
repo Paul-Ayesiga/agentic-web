@@ -91,7 +91,7 @@ function StepRow({ step, names, extra }: { step: Step; names: Record<string, str
           <div className="mt-1 flex flex-col gap-1">
             <p className="text-xs font-medium text-muted-foreground">Their answer</p>
             {step.answer
-              ? <p className="rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{step.answer}</p>
+              ? <p className="rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{step.answer.replace(/\*\*|`/g, "")}</p>
               : <p className="text-sm text-destructive">No text came back, so the assistant had nothing to pass on.</p>}
           </div>
         )}

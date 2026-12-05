@@ -51,6 +51,9 @@ function focusConsentCard() {
   const card = cards[cards.length - 1]
   const title = card?.querySelector<HTMLElement>(".ns-consent-title")
   if (!card || !title) return
+  // The card's shield (agent.css) replaces the title's leading emoji. Only text changes; the runtime's buttons stay.
+  const first = title.firstChild
+  if (first?.nodeType === Node.TEXT_NODE) first.textContent = (first.textContent ?? "").replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, "")
   card.setAttribute("role", "group")
   card.setAttribute("aria-label", title.textContent ?? "")
   // A visitor typing in the page's own form keeps focus, and their keystrokes.

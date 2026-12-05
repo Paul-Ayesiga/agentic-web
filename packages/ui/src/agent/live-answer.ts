@@ -27,6 +27,7 @@ export function useLiveAnswer(enabled: boolean) {
     const topCalls = new Set<string>()
     let text = ""
     let turns = 0
+    let quiet: ReturnType<typeof setTimeout> | undefined
 
     const show = () => {
       // Markdown arrives raw; the final answer renders it. Bold markers would only flicker here.
@@ -37,6 +38,7 @@ export function useLiveAnswer(enabled: boolean) {
     }
     const reset = () => {
       text = ""
+      bubble.dataset.live = "false"
       show()
     }
 
@@ -55,6 +57,10 @@ export function useLiveAnswer(enabled: boolean) {
       } else if (ev.kind === "model_call" && ev.phase === "update" && ev.streamChunk && ev.id && topCalls.has(ev.id)) {
         text += ev.streamChunk
         show()
+        // The caret shows only while text is arriving, not while a tool or the consent card holds the turn.
+        bubble.dataset.live = "true"
+        clearTimeout(quiet)
+        quiet = setTimeout(() => { bubble.dataset.live = "false" }, 700)
       } else if (ev.kind === "run" && ev.phase === "end") {
         // Fallback for a turn that ends without an answer bubble, such as an error.
         const turn = turns
@@ -79,6 +85,7 @@ export function useLiveAnswer(enabled: boolean) {
       live = false
       trace?.removeEventListener("event", onEvent)
       observer.disconnect()
+      clearTimeout(quiet)
       bubble.remove()
     }
   }, [enabled])

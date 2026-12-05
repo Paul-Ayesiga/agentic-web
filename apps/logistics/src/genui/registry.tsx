@@ -17,6 +17,8 @@ function entry<S extends z.ZodMiniType>(schema: S, render: (data: z.infer<S>) =>
 
 const registry = {
   shipment_quote: entry(shipmentQuoteSchema, (data) => <ShipmentQuote data={data} />),
+  // The same validated estimate, one row per option: what a partner page embeds (?view=card).
+  shipment_quote_compact: entry(shipmentQuoteSchema, (data) => <ShipmentQuote data={data} compact />),
   // route_comparison and agent_activity come in step 9; document_checklist and
   // order_summary in Milestone 2, once a site action returns their data.
 }

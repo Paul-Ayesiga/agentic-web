@@ -120,3 +120,6 @@ export function useShipment() {
     assistantRefusal,
   }
 }
+
+/** The estimate for the shipment in the page's link, worked out by the same core as the form and the agent. */
+export const linkedEstimate = () => core.estimateRouteQuote(toArgs(fromLink(initialInput())))
