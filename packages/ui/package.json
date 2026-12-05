@@ -46,6 +46,7 @@
     "./agent/runtime-chat": "./src/agent/runtime-chat.ts",
     "./agent/agent-runtime": "./src/agent/agent-runtime.ts",
     "./agent/activity": "./src/agent/activity.ts",
+    "./agent/record": "./src/agent/record.ts",
     "./agent/*": "./src/agent/*.tsx"
   }
 }

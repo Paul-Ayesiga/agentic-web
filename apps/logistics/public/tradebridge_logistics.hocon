@@ -61,7 +61,7 @@ When the visitor asks for something this site cannot do, say so plainly. Then gi
             # This text adds the component shapes, a short-Markdown default and the
             # rule for irreversible actions.
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Use render_cruse with {"version":1,"components":[...]} only when a choice, a form or a chart helps. Give each component a stable id.
+PRESENTATION: Write the answer in short Markdown first, complete on its own: another site's assistant may read only your text. Then call render_cruse, with presentation {"version":1,"components":[...]}, whenever a component makes the answer easier to take in: info for a few key facts, table for options side by side, chart for numbers worth comparing, choice when the visitor must pick one, form to collect missing details, report for a longer summary, html for links to sources. One call may hold several components when each adds something. Give each component a stable id.
 Component kinds and their fields:
 - table: columns (list of strings) and rows (lists of scalars, one value per column).
 - choice: options, each with title, value and optional subtitle and meta.

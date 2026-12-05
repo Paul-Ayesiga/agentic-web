@@ -9,17 +9,19 @@ import {
   LoaderCircleIcon,
   PlayIcon,
   SendIcon,
+  Trash2Icon,
   ShieldCheckIcon,
   WrenchIcon,
+  ZapIcon,
   type LucideIcon,
 } from "lucide-react"
 import type { ReactNode } from "react"
 
 import { Button } from "../components/button"
 import { StatusBadge, type Tone } from "../kit/status-badge"
-import { formatNumber } from "../lib/format"
+import { formatDateTime, formatNumber } from "../lib/format"
 import { cn } from "../lib/utils"
-import type { Step, StepKind, StepStatus, Turn } from "./activity"
+import { MAX_TURNS, type Step, type StepKind, type StepStatus, type Turn } from "./activity"
 
 const KIND_ICON: Record<StepKind, LucideIcon> = {
   agent: BotIcon,
@@ -35,10 +37,14 @@ const STATUS: Record<StepStatus, [Tone, LucideIcon, string]> = {
   running: ["info", LoaderCircleIcon, "Working"],
   waiting: ["warning", HandIcon, "Waiting for you"],
   allowed: ["success", CircleCheckIcon, "You allowed it"],
+  auto: ["info", ZapIcon, "Allowed by your mode"],
   declined: ["muted", CircleSlashIcon, "You declined"],
   done: ["success", CircleCheckIcon, "Done"],
   error: ["destructive", CircleAlertIcon, "Did not work"],
 }
+
+// Markdown arrives raw; the chat renders it, this view shows it as plain text.
+const plain = (text: string) => text.replace(/\*\*|`/g, "")
 
 const seconds = (ms?: number) => (ms === undefined ? "" : ms < 1000 ? `${formatNumber(Math.round(ms))} ms` : `${formatNumber(Math.round(ms / 100) / 10)} s`)
 
@@ -52,7 +58,7 @@ function SiteChip({ host, names }: { host?: string; names: Record<string, string
   )
 }
 
-function Args({ args }: { args?: Record<string, unknown> }) {
+export function Args({ args }: { args?: Record<string, unknown> }) {
   const entries = Object.entries(args ?? {}).filter(([, v]) => v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0))
   if (!entries.length) return null
   return (
@@ -91,7 +97,7 @@ function StepRow({ step, names, extra }: { step: Step; names: Record<string, str
           <div className="mt-1 flex flex-col gap-1">
             <p className="text-xs font-medium text-muted-foreground">Their answer</p>
             {step.answer
-              ? <p className="rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{step.answer.replace(/\*\*|`/g, "")}</p>
+              ? <p className="max-h-80 overflow-auto rounded-md bg-muted px-3 py-2 text-sm whitespace-pre-wrap">{plain(step.answer)}</p>
               : <p className="text-sm text-destructive">No text came back, so the assistant had nothing to pass on.</p>}
           </div>
         )}
@@ -115,13 +121,16 @@ export function ActivityView({
   turns,
   siteNames,
   onDownload,
+  onClear,
   extra,
   empty,
 }: {
   turns: Turn[]
   siteNames: Record<string, string>
   onDownload?: () => void
-  extra?: (step: Step) => ReactNode
+  /** Forget the history this browser keeps. */
+  onClear?: () => void
+  extra?: (step: Step, turn: Turn) => ReactNode
   empty: ReactNode
 }) {
   if (!turns.length) return <>{empty}</>
@@ -130,7 +139,9 @@ export function ActivityView({
       {[...turns].reverse().map((turn, i) => (
         <section key={turn.id} aria-label={`Question: ${turn.question}`} className={cn("flex flex-col gap-4", i > 0 && "border-t pt-6 opacity-80")}>
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-medium text-muted-foreground caps">{i === 0 ? "Latest question" : "Earlier question"}</p>
+            <p className="text-xs font-medium text-muted-foreground caps">
+              {i === 0 ? "Latest question" : "Earlier question"}{turn.at && <> · <time dateTime={turn.at}>{formatDateTime(turn.at)}</time></>}
+            </p>
             <p className="text-base font-semibold">“{turn.question}”</p>
             <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
               <StatusBadge tone={turn.status === "running" ? "info" : turn.status === "error" ? "destructive" : "success"}
@@ -142,15 +153,29 @@ export function ActivityView({
             </div>
           </div>
           <ol className="flex flex-col">
-            {turn.steps.map((step) => <StepRow key={step.id} step={step} names={siteNames} extra={extra?.(step)} />)}
+            {turn.steps.map((step) => <StepRow key={step.id} step={step} names={siteNames} extra={extra?.(step, turn)} />)}
           </ol>
+          {turn.answer && turn.status !== "running" && (
+            <details open={i === 0} className="rounded-md border bg-background px-3 py-2">
+              <summary className="cursor-pointer text-sm font-medium">The answer you got</summary>
+              <p className="mt-2 max-h-96 overflow-auto text-sm whitespace-pre-wrap">{plain(turn.answer)}</p>
+            </details>
+          )}
         </section>
       ))}
-      {onDownload && (
-        <Button variant="outline" size="sm" className="self-start" onClick={onDownload}>
-          <DownloadIcon /> Download the full trace (JSON)
-        </Button>
-      )}
+      <div className="flex flex-wrap items-center gap-2">
+        {onDownload && (
+          <Button variant="outline" size="sm" onClick={onDownload}>
+            <DownloadIcon /> Download the trace since this page opened (JSON)
+          </Button>
+        )}
+        {onClear && (
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            <Trash2Icon /> Clear history
+          </Button>
+        )}
+        <p className="text-xs text-muted-foreground">The last {formatNumber(MAX_TURNS)} questions stay in this browser only.</p>
+      </div>
     </div>
   )
 }

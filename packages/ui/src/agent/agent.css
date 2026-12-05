@@ -91,6 +91,10 @@
 #agent-app .ns-rich th { background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 600; }
 #agent-app .ns-rich tr:last-child td { border-bottom: 0; }
 
+/* A partner call the consent mode allowed without a card (agent-runtime.ts): a quiet line, so it is never silent. */
+#agent-app .ns-msg.tb-auto-note { padding: 8px 12px; border-left: 2px solid var(--info); border-radius: 8px; background: var(--info-soft); color: var(--foreground); font-size: 13px; line-height: 1.45; }
+#agent-app .tb-auto-note strong { font-weight: 600; }
+
 /* The runtime lists this site's read actions above the chat: detail a visitor does not need there. */
 #agent-app .ns-chat > .ns-action-status { display: none; }
 
@@ -151,3 +155,55 @@ body > dialog button { margin-right: 8px; }
 @media (min-width: 640px) {
   #agent-app .ns-settings-body input:not([type="checkbox"]):not([type="radio"]), #agent-app .ns-settings-body select { font-size: 14px; }
 }
+
+/* Every CRUSE component kind the runtime renders (ui.js, cruse-render.js), in this design's tokens. Its defaults are
+   light-only: a white choice card on a dark page hid its title. */
+#agent-app .ns-w-choice { background: var(--background); border-color: var(--border); color: var(--foreground); transition: border-color .15s, background-color .15s; }
+#agent-app .ns-w-choice:hover:not(:disabled) { background: var(--accent); border-color: var(--primary); }
+#agent-app .ns-w-ctitle { color: var(--foreground); }
+#agent-app :is(.ns-w-csub, .ns-w-desc, .ns-w-fdesc, .ns-w-fk) { color: var(--muted-foreground); }
+#agent-app .ns-w-cmeta { color: var(--primary); font-variant-numeric: tabular-nums; }
+#agent-app .ns-w-field { border-bottom-color: var(--border); }
+#agent-app .ns-w-fv { text-align: right; font-variant-numeric: tabular-nums; }
+#agent-app .ns-w-btn { background: var(--primary); color: var(--primary-foreground); }
+#agent-app .ns-w-btn.ghost { background: transparent; color: var(--foreground); border-color: var(--border); }
+#agent-app .ns-widget :is(input[type=checkbox], input[type=radio]) { accent-color: var(--primary); }
+.dark #agent-app .ns-widget input { color-scheme: dark; }
+
+/* Markdown and safe HTML, in answers and in report and html components. */
+#agent-app .ns-rich :is(h1, h2, h3, h4) { margin: 14px 0 4px; font-family: var(--font-heading); font-weight: 600; line-height: 1.3; }
+#agent-app .ns-rich :is(h1, h2, h3, h4):first-child { margin-top: 0; }
+#agent-app .ns-rich h1 { font-size: 18px; }
+#agent-app .ns-rich h2 { font-size: 16px; }
+#agent-app .ns-rich :is(h3, h4) { font-size: 14px; }
+#agent-app .ns-rich ul { margin: 4px 0; padding-left: 1.25rem; list-style: disc; }
+#agent-app .ns-rich ol { margin: 4px 0; padding-left: 1.25rem; list-style: decimal; }
+#agent-app .ns-rich li { margin: 2px 0; }
+#agent-app .ns-rich li::marker { color: var(--muted-foreground); }
+#agent-app .ns-rich a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+#agent-app .ns-rich blockquote { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--border); color: var(--muted-foreground); }
+#agent-app .ns-rich code { padding: 1px 4px; border-radius: 4px; background: var(--muted); font-family: var(--font-mono); font-size: .9em; }
+
+/* Charts: the runtime draws with a fixed palette; CSS outranks SVG presentation attributes, so map it to the theme. */
+#agent-app .ns-rich svg { color: var(--muted-foreground); }
+#agent-app .ns-rich svg line[stroke="#d1d5db"] { stroke: var(--chart-grid); }
+#agent-app .ns-rich svg rect { rx: 3px; }
+#agent-app .ns-rich svg [fill="#2563eb"] { fill: var(--chart-1); }
+#agent-app .ns-rich svg [stroke="#2563eb"] { stroke: var(--chart-1); }
+#agent-app .ns-rich svg [fill="#b45309"] { fill: var(--chart-2); }
+#agent-app .ns-rich svg [stroke="#b45309"] { stroke: var(--chart-2); }
+#agent-app .ns-rich svg [fill="#047857"] { fill: var(--chart-3); }
+#agent-app .ns-rich svg [stroke="#047857"] { stroke: var(--chart-3); }
+#agent-app .ns-rich svg [fill="#be185d"] { fill: var(--chart-4); }
+#agent-app .ns-rich svg [stroke="#be185d"] { stroke: var(--chart-4); }
+#agent-app .ns-rich svg [fill="#7c3aed"] { fill: var(--chart-5); }
+#agent-app .ns-rich svg [stroke="#7c3aed"] { stroke: var(--chart-5); }
+/* The legend keys carry the palette inline (as rgb), so only !important reaches them. */
+#agent-app .ns-chart-key[style*="37, 99, 235"] { background-color: var(--chart-1) !important; }
+#agent-app .ns-chart-key[style*="180, 83, 9"] { background-color: var(--chart-2) !important; }
+#agent-app .ns-chart-key[style*="4, 120, 87"] { background-color: var(--chart-3) !important; }
+#agent-app .ns-chart-key[style*="190, 24, 93"] { background-color: var(--chart-4) !important; }
+#agent-app .ns-chart-key[style*="124, 58, 237"] { background-color: var(--chart-5) !important; }
+#agent-app .ns-chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+#agent-app .ns-chart-key { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; }
+#agent-app .ns-chart-data summary { cursor: pointer; font-size: 13px; color: var(--muted-foreground); }

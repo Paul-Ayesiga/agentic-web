@@ -1,10 +1,11 @@
-import { ArrowUpRightIcon, BotIcon, CircleHelpIcon, CoffeeIcon, ListIcon, ShieldCheckIcon, TriangleAlertIcon, TruckIcon, WorkflowIcon } from "lucide-react"
+import { ArrowUpRightIcon, FileSearchIcon, CircleHelpIcon, CoffeeIcon, ListIcon, ShieldCheckIcon, TriangleAlertIcon, TruckIcon, WorkflowIcon } from "lucide-react"
 import { useCallback, useEffect, useState } from "react"
 
 import { ActivityLog, useActivity, type ActivityNames, type Step, type Turn } from "@tradebridge/ui/agent/activity"
 import { ActivityView } from "@tradebridge/ui/agent/activity-view"
 import type { Booted } from "@tradebridge/ui/agent/agent-runtime"
-import { ASSISTANT_ID, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
+import { AssistantLauncher, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
+import { recordHref, type AgentRecord } from "@tradebridge/ui/agent/record"
 import { askAssistant } from "@tradebridge/ui/agent/runtime-chat"
 import { ThemeToggle } from "@tradebridge/ui/agent/theme-switch"
 import { Button } from "@tradebridge/ui/components/button"
@@ -73,6 +74,34 @@ function partnerEstimate(step: Step) {
   )
 }
 
+/**
+ * A link that carries this exchange to TradeBridge Logistics in its # fragment: only what crossed between the sites
+ * (the request sent, the steps its assistant ran and its answer), never the visitor's question.
+ */
+function carryRecord(step: Step, turn: Turn) {
+  if (step.kind !== "partner" || step.status !== "done" || !step.answer) return null
+  const after = turn.steps.slice(turn.steps.indexOf(step) + 1)
+  const end = after.findIndex((s) => s.kind === "partner")
+  const record: AgentRecord = {
+    v: 1,
+    id: `${turn.id}-${step.id}`,
+    at: turn.at ?? new Date().toISOString(),
+    from: "Nile Bean Co-op",
+    fromHost: location.host,
+    to: core.LOGISTICS.name,
+    request: step.detail ?? "",
+    answer: step.answer,
+    steps: (end < 0 ? after : after.slice(0, end))
+      .filter((s) => s.site === LOGISTICS_HOST && s.tool)
+      .map((s) => ({ tool: s.tool!, args: s.args, status: s.status })),
+  }
+  return (
+    <a href={recordHref(core.LOGISTICS.site, record)} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 self-start text-sm font-medium text-primary underline-offset-4 hover:underline">
+      <FileSearchIcon aria-hidden className="size-4" /> Show this exchange on TradeBridge Logistics
+    </a>
+  )
+}
+
 function download() {
   const trace = booted?.trace as unknown as { export(): unknown } | undefined
   if (!trace) return
@@ -100,7 +129,6 @@ export function App() {
     setOpen(false)
     requestAnimationFrame(() => document.getElementById("assistant-launcher")?.focus())
   }, [setOpen])
-  const launcher = { "aria-expanded": assistantOpen, "aria-controls": ASSISTANT_ID, onClick: () => setOpen(true) }
 
   // When the assistant reads an order, show that order on the page too.
   useEffect(() => {
@@ -178,7 +206,8 @@ export function App() {
               turns={turns}
               siteNames={SITE_NAMES}
               onDownload={download}
-              extra={partnerEstimate}
+              extra={(step, turn) => partnerEstimate(step) ?? carryRecord(step, turn)}
+              onClear={() => log?.clear()}
               empty={
                 <div className="flex flex-col items-start gap-3">
                   <p className="text-sm text-muted-foreground">Nothing yet. Ask for delivery prices and each step appears here as it happens.</p>
@@ -194,11 +223,7 @@ export function App() {
         </footer>
       </main>
 
-      {!assistantOpen && (
-        <Button id="assistant-launcher" size="lg" className="fixed right-4 bottom-4 z-40 rounded-full shadow-sheet sm:right-6 sm:bottom-6" {...launcher}>
-          <BotIcon aria-hidden /> Ask the assistant
-        </Button>
-      )}
+      <AssistantLauncher open={assistantOpen} onOpen={() => setOpen(true)} label="Ask the assistant" />
       <AssistantPanel
         open={assistantOpen}
         onClose={closeAssistant}

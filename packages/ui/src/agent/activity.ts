@@ -7,7 +7,7 @@ import { CONSENT_EVENT, type ConsentDetail, type Trace } from "./agent-runtime"
 // answer: nothing here is staged. The trace's fields are documented in runtime/trace.js and runtime/runner.js.
 
 export type StepKind = "agent" | "action" | "partner" | "consent" | "fetch" | "remote" | "limit"
-export type StepStatus = "running" | "done" | "error" | "waiting" | "allowed" | "declined"
+export type StepStatus = "running" | "done" | "error" | "waiting" | "allowed" | "auto" | "declined"
 
 export type Step = {
   id: string
@@ -23,7 +23,7 @@ export type Step = {
   status: StepStatus
   /** First characters of the result, as the runtime keeps them. */
   preview?: string
-  /** For a partner step: the start of the text the partner's assistant answered ("" when it sent none). */
+  /** For a partner step: the text the partner's assistant answered ("" when it sent none). */
   answer?: string
   ms?: number
 }
@@ -31,6 +31,10 @@ export type Step = {
 export type Turn = {
   id: string
   question: string
+  /** When the question was asked, as an ISO time. */
+  at?: string
+  /** The assistant's whole answer text, from its streamed model output. */
+  answer?: string
   steps: Step[]
   status: "running" | "done" | "error"
   ms?: number
@@ -49,6 +53,9 @@ type TraceEvent = {
   tool?: string
   args?: Record<string, unknown>
   input?: string
+  isTopFrontMan?: boolean
+  streamChunk?: string
+  answerPreview?: string
   status?: string
   error?: string
   resultPreview?: string
@@ -70,12 +77,37 @@ export type ActivityNames = {
   partners: Record<string, string>
 }
 
+// Each site keeps its own history, in this browser only. localStorage is per site, so one key serves every site.
+const HISTORY_KEY = "tradebridge-activity"
+export const MAX_TURNS = 20
+const MAX_ANSWER = 6000
+
+function loadHistory(): Turn[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? "[]") as Turn[]
+    if (!Array.isArray(saved)) return []
+    // A turn the page left mid-way (a reload or a closed tab) did not finish.
+    return saved.map((t) => t.status !== "running" ? t : {
+      ...t,
+      status: "error",
+      steps: t.steps.map((s) => (s.status === "running" || s.status === "waiting" ? { ...s, status: "error" } : s)),
+    })
+  } catch {
+    return []
+  }
+}
+
 export class ActivityLog {
-  turns: Turn[] = []
+  turns: Turn[] = loadHistory()
   private steps = new Map<string, { turn: Turn; step: Step }>()
-  private turnOf = new Map<string, Turn>()
   private listeners = new Set<() => void>()
   private consentSteps = new Map<number, Step>()
+  // Span links and streamed text, to rebuild whole answers: the trace's previews keep only the first characters.
+  private parentOf = new Map<string, string>()
+  private topAgents = new Set<string>()
+  private lastCallOf = new Map<string, string>()
+  private callText = new Map<string, string>()
+  private partnerText = new Map<string, string>()
   private names: ActivityNames
 
   constructor(trace: Trace, names: ActivityNames) {
@@ -99,7 +131,15 @@ export class ActivityLog {
   private changed() {
     this.turns = [...this.turns] // a new array, so React sees the change
     this.listeners.forEach((l) => l())
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(this.turns.slice(-MAX_TURNS)))
+    } catch {
+      // Storage full or blocked: the history still shows until the page closes.
+    }
   }
+
+  /** The text of the agent's latest model call, the one that became its answer. */
+  private agentText = (agentId: string) => (this.callText.get(this.lastCallOf.get(agentId) ?? "") ?? "").slice(0, MAX_ANSWER)
 
   private current() {
     return this.turns.at(-1)
@@ -127,10 +167,12 @@ export class ActivityLog {
   private siteName = (host?: string) => (host && this.names.sites[host]) || host || "another site"
 
   private onTrace(ev: TraceEvent) {
+    if (ev.phase === "start" && ev.id && ev.parent) this.parentOf.set(ev.id, ev.parent)
     if (ev.kind === "run" && ev.phase === "start" && ev.id) {
-      const turn: Turn = { id: ev.id, question: ev.input ?? "", steps: [], status: "running", modelCalls: 0, sites: [] }
-      this.turns = [...this.turns, turn]
-      this.turnOf.set(ev.id, turn)
+      for (const map of [this.parentOf, this.lastCallOf, this.callText, this.partnerText]) map.clear()
+      this.topAgents.clear()
+      const turn: Turn = { id: `${Date.now()}-${ev.id}`, question: ev.input ?? "", at: new Date().toISOString(), steps: [], status: "running", modelCalls: 0, sites: [] }
+      this.turns = [...this.turns.slice(1 - MAX_TURNS), turn]
       return this.changed()
     }
     const turn = this.current()
@@ -138,11 +180,28 @@ export class ActivityLog {
     if (ev.kind === "run" && ev.phase === "end") {
       turn.status = ev.status === "error" ? "error" : "done"
       turn.ms = ev.durationMs
+      turn.answer ||= ev.answerPreview || undefined
       return this.changed()
     }
     if (ev.kind === "model_call" && ev.phase === "start") {
       turn.modelCalls += 1
+      if (ev.id && ev.parent) {
+        this.lastCallOf.set(ev.parent, ev.id)
+        this.callText.set(ev.id, "")
+      }
       return this.changed()
+    }
+    if (ev.kind === "model_call" && ev.phase === "update" && ev.id && ev.streamChunk && this.callText.has(ev.id)) {
+      this.callText.set(ev.id, this.callText.get(ev.id) + ev.streamChunk)
+      return // nothing to show until the call ends
+    }
+    if (ev.kind === "agent" && ev.phase === "start" && ev.id && ev.isTopFrontMan) this.topAgents.add(ev.id)
+    if (ev.kind === "agent" && ev.phase === "end" && ev.id) {
+      const text = this.agentText(ev.id)
+      if (this.topAgents.has(ev.id)) turn.answer = text || undefined
+      // A partner's agent runs under a remote_call, which runs under the partner tool step.
+      const toolStep = this.parentOf.get(this.parentOf.get(ev.id) ?? "")
+      if (toolStep && text) this.partnerText.set(toolStep, text)
     }
     if (ev.phase === "start" && ev.id) {
       const step = this.stepFor(ev)
@@ -155,7 +214,7 @@ export class ActivityLog {
     if (ev.phase === "end" && ev.id && this.steps.has(ev.id)) {
       const preview = ev.resultPreview ?? ""
       const declined = /^The user declined/.test(preview)
-      const answer = this.steps.get(ev.id)?.step.kind === "partner" ? partnerAnswer(preview) : undefined
+      const answer = this.steps.get(ev.id)?.step.kind === "partner" ? (this.partnerText.get(ev.id) || partnerAnswer(preview)) : undefined
       const failed = ev.status === "error" || /^(Error from|Skipped)/.test(preview) || /"ok":\s*false/.test(preview) || answer === ""
       this.update(ev.id, { status: declined ? "declined" : failed ? "error" : "done", ms: ev.durationMs, preview: preview || undefined, answer })
       return this.changed()
@@ -201,7 +260,9 @@ export class ActivityLog {
       const step: Step = {
         id: `consent-${detail.id}`,
         kind: "consent",
-        title: `Asked you before contacting ${label}`,
+        title: detail.auto === "autopilot" ? `Contacted ${label} on Autopilot, without a card`
+          : detail.auto === "once" ? `Contacted ${label}: you allowed it earlier on this page`
+          : `Asked you before contacting ${label}`,
         site: detail.info.peerOrigin,
         status: "waiting",
       }
@@ -210,7 +271,7 @@ export class ActivityLog {
     } else {
       const step = this.consentSteps.get(detail.id)
       if (!step) return
-      const status = detail.decision === "decline" ? "declined" : "allowed"
+      const status = detail.decision === "decline" ? "declined" : detail.auto ? "auto" : "allowed"
       const title = detail.decision === "always" ? `${step.title}: always allowed until reload` : step.title
       this.update(step.id, { status, title })
     }

@@ -1,9 +1,14 @@
 import { BotIcon, CircleHelpIcon, CircleXIcon, MapPinIcon, MessageCircleIcon, ShipIcon, TriangleAlertIcon, WalletIcon } from "lucide-react"
-import { useCallback } from "react"
+import { useCallback, useState } from "react"
+
+import { ActivityLog, useActivity, type ActivityNames } from "@tradebridge/ui/agent/activity"
+import { ActivityView } from "@tradebridge/ui/agent/activity-view"
+import { AgentRecords } from "@tradebridge/ui/agent/agent-records"
+import type { Booted } from "@tradebridge/ui/agent/agent-runtime"
 
 import { Alert, AlertDescription, AlertTitle } from "@tradebridge/ui/components/alert"
 import { Button } from "@tradebridge/ui/components/button"
-import { ASSISTANT_ID, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
+import { ASSISTANT_ID, AssistantLauncher, AssistantPanel, useAssistantLayout, type Suggestion } from "@tradebridge/ui/agent/assistant-panel"
 import { ThemeToggle } from "@tradebridge/ui/agent/theme-switch"
 import { Card, CardContent } from "@tradebridge/ui/components/card"
 import { CodeChip } from "@tradebridge/ui/kit/display/code-chip"
@@ -23,7 +28,25 @@ const SUGGESTIONS: Suggestion[] = [
   { text: "What can you not do for me?", icon: CircleHelpIcon },
 ]
 
+const SITE_NAMES = { [location.host]: "TradeBridge Logistics (this site)" }
+const text = (v: unknown) => (typeof v === "string" ? v : "")
+const ACTIONS: ActivityNames["actions"] = {
+  website_get_logistics_profile: () => "Read this site's services and today's date",
+  website_get_route_catalog: () => "Read the route catalogue",
+  website_estimate_route_quote: (a) => `Worked out prices to ${text(a.destination) || "?"}`,
+}
+const NAMES: ActivityNames = { sites: SITE_NAMES, agents: { tradebridge_logistics_assistant: "TradeBridge Logistics assistant" }, actions: ACTIONS, partners: {} }
+const describe = (tool: string, args?: Record<string, unknown>) => ACTIONS[tool]?.(args ?? {}) ?? tool
+const showRecords = () => requestAnimationFrame(() => document.getElementById("agent-requests")?.scrollIntoView({ block: "start" }))
+
+// One log per page, made when the runtime boots (StrictMode runs effects twice in development).
+let activityLog: ActivityLog | null = null
+
 export function App() {
+  const [log, setLog] = useState<ActivityLog | null>(activityLog)
+  const onBoot = useCallback((b: Booted) => setLog((activityLog ??= new ActivityLog(b.trace, NAMES))), [])
+  const turns = useActivity(log)
+
   const shipment = useShipment()
   const assistant = useAssistantLayout()
   const assistantOpen = assistant.open
@@ -99,6 +122,28 @@ export function App() {
           <GenUIView type="shipment_quote" data={shipment.result} />
         </section>
 
+        <section id="agent-requests" aria-labelledby="agent-requests-heading" className="flex scroll-mt-6 flex-col gap-4">
+          <h2 id="agent-requests-heading" className="font-heading text-xl font-bold">Requests from other sites' agents</h2>
+          <div className="rounded-xl border bg-card p-5 sm:p-6">
+            <AgentRecords describe={describe} onOpened={showRecords} />
+          </div>
+        </section>
+
+        <section aria-labelledby="activity-heading" aria-live="polite" className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <h2 id="activity-heading" className="font-heading text-xl font-bold">What this site's assistant did</h2>
+            <p className="text-sm text-muted-foreground">Straight from the assistant's own trace, for questions asked on this page.</p>
+          </div>
+          <div className="rounded-xl border bg-card p-5 sm:p-6">
+            <ActivityView
+              turns={turns}
+              siteNames={SITE_NAMES}
+              onClear={() => log?.clear()}
+              empty={<p className="text-sm text-muted-foreground">Nothing yet. Ask the assistant and each step appears here as it happens.</p>}
+            />
+          </div>
+        </section>
+
         <footer className="flex flex-col gap-2 border-t pt-6 text-xs text-muted-foreground">
           <p className="caps">For partner websites</p>
           <p>Other agentic websites can ask for these estimates through this site's agent network, with their visitor's consent:</p>
@@ -106,11 +151,7 @@ export function App() {
         </footer>
       </main>
 
-      {!assistantOpen && (
-        <Button id="assistant-launcher" size="lg" className="fixed right-4 bottom-4 z-40 rounded-full shadow-sheet sm:right-6 sm:bottom-6" {...launcher}>
-          <BotIcon aria-hidden /> Ask in your own words
-        </Button>
-      )}
+      <AssistantLauncher open={assistantOpen} onOpen={() => setOpen(true)} label="Ask in your own words" />
       <AssistantPanel
         open={assistantOpen}
         onClose={closeAssistant}
@@ -122,6 +163,7 @@ export function App() {
         intro="Tell me in your own words: where to, how many bags and when. I fill in the form and work out example prices from this demo's sample rates."
         suggestions={SUGGESTIONS}
         notice="Messages go to the AI provider you choose in Settings. The assistant can't book transport, take payments or clear customs."
+        onBoot={onBoot}
       />
     </div>
   )

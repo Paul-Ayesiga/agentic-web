@@ -10,7 +10,7 @@ import { bootedRuntime } from "./agent-runtime"
 type Ev = { phase: string; kind: string; id?: string; parent?: string | null; isTopFrontMan?: boolean; streamChunk?: string }
 
 const isAnswer = (n: Node) =>
-  n instanceof HTMLElement && n.matches(".ns-msg.bot") && !n.matches(".ns-turn-status, .ns-consent, .tb-stream")
+  n instanceof HTMLElement && n.matches(".ns-msg.bot") && !n.matches(".ns-turn-status, .ns-consent, .tb-stream, .tb-auto-note")
 
 /** Streams the front agent's answer into #ns-msgs while a turn runs. Call once, after the runtime is ready. */
 export function useLiveAnswer(enabled: boolean) {

@@ -14,11 +14,15 @@ export type ChatSnapshot = {
   connection: Connection
   /** What the runtime's badge says once a model answered, for example "real LLM (claude-haiku-4-5)". */
   connectionText: string
+  /** A consent card is waiting for the visitor's answer. */
+  waiting: boolean
+  /** The runtime's one-line status while a turn runs, such as "Contacting TradeBridge Logistics…". */
+  statusText: string
 }
 
 const q = <T extends Element>(selector: string) => document.querySelector<T>(`#agent-app ${selector}`)
 
-let last: ChatSnapshot = { chat: "missing", started: false, connection: "loading", connectionText: "" }
+let last: ChatSnapshot = { chat: "missing", started: false, connection: "loading", connectionText: "", waiting: false, statusText: "" }
 
 function read(): ChatSnapshot {
   const input = q<HTMLInputElement>("#ns-input")
@@ -32,7 +36,9 @@ function read(): ChatSnapshot {
     : badge.classList.contains("error") ? (/key required/i.test(badge.textContent ?? "") ? "needs-key" : "error")
     : "ready"
   const connectionText = badge?.classList.contains("real") ? (badge.textContent ?? "").replace(/^●\s*/, "") : ""
-  const next = { chat, started, connection, connectionText } as const
+  const waiting = !!q(".ns-consent-actions")
+  const statusText = (q<HTMLElement>(".ns-turn-status-text")?.textContent ?? "").trim()
+  const next = { chat, started, connection, connectionText, waiting, statusText } as const
   // useSyncExternalStore needs the same object while nothing changed.
   if (JSON.stringify(next) !== JSON.stringify(last)) last = next
   return last

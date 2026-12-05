@@ -1,4 +1,4 @@
-import { ArrowLeftIcon, BotIcon, CircleAlertIcon, KeyRoundIcon, Maximize2Icon, MessageCircleIcon, Minimize2Icon, Settings2Icon, SquarePenIcon, XIcon, type LucideIcon } from "lucide-react"
+import { ArrowLeftIcon, BotIcon, CircleAlertIcon, HandIcon, KeyRoundIcon, LoaderCircleIcon, Maximize2Icon, MessageCircleIcon, Minimize2Icon, Settings2Icon, SquarePenIcon, XIcon, type LucideIcon } from "lucide-react"
 import { lazy, memo, Suspense, useEffect, useId, useRef, useState, type ReactNode } from "react"
 
 import { Button } from "../components/button"
@@ -6,6 +6,7 @@ import { cn } from "../lib/utils"
 import { useAgentRuntime, type Booted } from "./agent-runtime"
 import { useLiveAnswer } from "./live-answer"
 import { askAssistant, newChat, useRuntimeChat, type ChatSnapshot } from "./runtime-chat"
+import { ConsentModeSwitch } from "./consent-mode-switch"
 import { ThemeSwitch } from "./theme-switch"
 
 export const ASSISTANT_ID = "assistant"
@@ -21,6 +22,17 @@ const Slot = memo(function Slot({ name, className }: { name: "header" | "chat" |
 })
 
 function ConnectionLine({ chat, runtime }: { chat: ChatSnapshot; runtime: string }) {
+  // While a turn runs, say so: what the runtime is doing, or that it waits for the visitor.
+  if (chat.chat === "busy") {
+    return (
+      <p className="flex min-w-0 items-center gap-1.5 text-xs" role="status">
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-full", chat.waiting ? "bg-warning" : "animate-pulse bg-primary")} />
+        <span className={cn("truncate", chat.waiting ? "font-medium text-warning-foreground" : "text-foreground")}>
+          {chat.waiting ? "Waiting for your OK" : chat.statusText || "Working…"}
+        </span>
+      </p>
+    )
+  }
   const [tone, text] =
     runtime === "failed" ? ["bg-destructive", "Could not load"]
     : chat.connection === "needs-key" ? ["bg-muted-foreground", "Not connected to an AI provider"]
@@ -32,6 +44,52 @@ function ConnectionLine({ chat, runtime }: { chat: ChatSnapshot; runtime: string
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", tone)} />
       <span className="truncate">{text}</span>
     </p>
+  )
+}
+
+/**
+ * The browser tab says what the assistant is doing, so a visitor on another tab knows it is still working, that it
+ * waits for them, or that the answer is ready.
+ */
+function useWorkTitle(chat: ChatSnapshot) {
+  const base = useRef<string | null>(null)
+  const wasBusy = useRef(false)
+  const busy = chat.chat === "busy"
+
+  useEffect(() => {
+    base.current ??= document.title
+    const name = base.current
+    if (busy) document.title = `${chat.waiting ? "◐ Needs your OK" : "● Working…"} · ${name}`
+    else if (wasBusy.current && document.hidden) document.title = `✓ Answer ready · ${name}`
+    else document.title = name
+    wasBusy.current = busy
+  }, [busy, chat.waiting])
+
+  useEffect(() => {
+    const onVisible = () => {
+      if (!document.hidden && base.current && document.title.startsWith("✓")) document.title = base.current
+    }
+    document.addEventListener("visibilitychange", onVisible)
+    return () => document.removeEventListener("visibilitychange", onVisible)
+  }, [])
+}
+
+/**
+ * The button that opens the assistant, at the bottom right. While the assistant works it says so, and when a consent
+ * card waits it asks for the visitor, so a closed panel never looks idle.
+ */
+export function AssistantLauncher({ open, onOpen, label }: { open: boolean; onOpen: () => void; label: string }) {
+  const chat = useRuntimeChat()
+  if (open) return null
+  const busy = chat.chat === "busy"
+  return (
+    <Button id="assistant-launcher" size="lg" aria-expanded={false} aria-controls={ASSISTANT_ID} onClick={onOpen}
+      className={cn("fixed right-4 bottom-4 z-40 rounded-full shadow-sheet sm:right-6 sm:bottom-6",
+        busy && chat.waiting && "border border-warning bg-warning-soft text-warning-foreground hover:bg-warning-soft/80")}>
+      {busy && chat.waiting ? <><HandIcon aria-hidden /> Needs your OK</>
+        : busy ? <><LoaderCircleIcon aria-hidden className="animate-spin" /> Working…</>
+        : <><BotIcon aria-hidden /> {label}</>}
+    </Button>
   )
 }
 
@@ -136,6 +194,7 @@ export function AssistantPanel({
   const runtime = useAgentRuntime(siteBase, onBoot)
   useLiveAnswer(runtime === "ready")
   const chat = useRuntimeChat()
+  useWorkTitle(chat)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -210,6 +269,9 @@ export function AssistantPanel({
             </Button>
             <Section title="Appearance">
               <ThemeSwitch aria-label="Colour theme" />
+            </Section>
+            <Section title="Contacting other sites" description="How much the assistant asks before it sends a request to a partner site. Anything that changes data or cannot be undone always asks.">
+              <ConsentModeSwitch aria-label="When to ask before contacting another site" />
             </Section>
             <Section title="AI model" description="The assistant runs on an AI provider you choose. Your key stays in this browser and goes only to that provider.">
               {/* The runtime puts only its settings body in a slot inside <details>, with no gear summary of its own. */}
